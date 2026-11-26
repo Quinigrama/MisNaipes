@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174a2e">
+<title>MisNaipes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MisNaipes">
+<link rel="stylesheet" href="comun/estilo.css">
+<style>
+  /* Solo para el menú; el resto sale de comun/estilo.css (los mismos colores que los juegos) */
+  .juegos{display:flex;flex-direction:column;gap:14px;width:min(380px,92vw)}
+  .juego{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;color:var(--txt);background:var(--panel);border:2px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 16px}
+  a.juego:active{transform:scale(.98);border-color:var(--oro)}
+  .juego .ico{font-size:40px;line-height:1;width:52px;text-align:center;flex:none}
+  .juego b{display:block;font-size:23px}
+  .juego small{display:block;font-size:16px;opacity:.8}
+  .juego.pronto{opacity:.5}
+  .juego.aparte{border-style:dashed}
+  .aviso-menu{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b2a18;color:var(--txt);padding:12px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:17px;max-width:90vw}
+  .hoja{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+  .hoja>div{background:var(--tapete2);border:2px solid rgba(255,255,255,.15);border-radius:18px;padding:18px 20px;max-width:420px}
+  .hoja h2{margin:0 0 10px}
+</style>
+</head>
+<body>
+<section id="inicio">
+  <button id="bInstalar" class="instalar oculto" aria-label="Instalar la app" title="Instalar">📲</button>
+  <h1>Mis <span>Naipes</span></h1>
+  <div class="pie">Juegos de cartas con baraja española</div>
+  <nav class="juegos">
+    <a class="juego" href="chinchon/">
+      <span class="ico">🃏</span><span><b>Chinchón</b><small>Mi Chinchorro, el de toda la vida</small></span>
+    </a>
+    <div class="juego pronto" aria-disabled="true">
+      <span class="ico">🂠</span><span><b>Julepe</b><small>Próximamente</small></span>
+    </div>
+    <a class="juego aparte" href="../MiMnemonic/">
+      <span class="ico">🧠</span><span><b>Sinapsis Violenta</b><small>Entrena la memoria con los naipes</small></span>
+    </a>
+  </nav>
+  <div class="pie">El dinero es de mentira 😉</div>
+</section>
+<script>
+// Botón 📲 de instalar (igual que en los juegos)
+const $ = id => document.getElementById(id);
+let pedirInstalar = null;
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function mirarInstalar() { $('bInstalar').classList.toggle('oculto', instalada() || location.protocol !== 'https:'); }
+function aviso(t) { const d = document.createElement('div'); d.className = 'aviso-menu'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+function ventana(html) {
+  const h = document.createElement('div'); h.className = 'hoja';
+  h.innerHTML = `<div>${html}<button class="secund" style="margin:16px auto 0">Entendido</button></div>`;
+  h.onclick = e => { if (e.target === h || e.target.tagName === 'BUTTON') h.remove(); };
+  document.body.appendChild(h);
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedirInstalar = e; mirarInstalar(); });
+window.addEventListener('appinstalled', () => { pedirInstalar = null; $('bInstalar').classList.add('oculto'); aviso('¡Instalada! Ya la tienes en la pantalla de inicio 🎉'); });
+$('bInstalar').onclick = async () => {
+  if (pedirInstalar) {
+    try { pedirInstalar.prompt(); const r = await pedirInstalar.userChoice; if (r && r.outcome === 'accepted') $('bInstalar').classList.add('oculto'); } catch (e) {}
+    pedirInstalar = null; return;
+  }
+  ventana(esIOS
+    ? '<h2>📲 Instalar en el iPhone</h2><div class="sub">1. Toca el botón <b>Compartir</b> de Safari (el cuadrado con la flecha ⬆️)<br><br>2. Elige <b>Añadir a pantalla de inicio</b><br><br>3. Pulsa <b>Añadir</b></div>'
+    : '<h2>📲 Instalar la app</h2><div class="sub">Abre el menú del navegador <b>⋮</b> (arriba a la derecha) y elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</div>');
+};
+mirarInstalar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>

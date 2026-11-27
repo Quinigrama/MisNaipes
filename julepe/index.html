@@ -2,127 +2,141 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#123d25">
 <title>Julepe · MisNaipes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Julepe">
+<link rel="stylesheet" href="../comun/estilo.css">
 <style>
-:root{--tapete0:#2a7a4b;--tapete:#1d5a37;--tapete2:#123d25;--crema:#fff8e7;--oro:#f2c14e;--rojo:#c62828;--txt:#fffdf5;--panel:rgba(0,0,0,.28)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 35%,var(--tapete0),var(--tapete) 55%,var(--tapete2));color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px}
-body{padding:calc(8px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));min-height:100vh}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.14);color:var(--txt);font-weight:700}
-button.si{background:var(--oro);color:#3b2a00;box-shadow:0 4px 0 #a8801f}
-button.no{background:rgba(0,0,0,.35)}
-button:disabled{opacity:.4}
-.oculto{display:none!important}
-.cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.cab a,.cab button{color:var(--txt);text-decoration:none;font-size:17px;padding:8px 12px;background:var(--panel);border-radius:12px}
-.cab h1{flex:1;margin:0;font-size:24px;text-align:center}
-/* Inicio */
-.caja{background:var(--panel);border-radius:18px;padding:16px;max-width:460px;margin:10px auto}
-.caja h2{margin:0 0 10px;font-size:21px}
-.fila{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
-.fila button{flex:1 1 0;min-width:56px}
-#optNivel button{flex:1 1 calc(50% - 8px)}
-.fila button.sel{background:var(--oro);color:#3b2a00}
-.caja input{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:0;margin:6px 0 12px}
-.grande{display:block;width:100%;padding:16px;font-size:23px;margin-top:10px}
-.reglas{font-size:16px;line-height:1.45;opacity:.92}
-.reglas li{margin:4px 0}
-/* Mesa */
-.rivales{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
-.rival{background:var(--panel);border:2px solid transparent;border-radius:14px;padding:6px 6px 8px;text-align:center;position:relative;min-height:112px}
-.rival.turno,.yo.turno{border-color:var(--oro);box-shadow:0 0 12px rgba(242,193,78,.6)}
-.rival.fuera{opacity:.45}
-.rnom{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rfi{font-size:14px;opacity:.85}
-.etq{display:inline-block;font-size:13px;font-weight:800;padding:2px 7px;border-radius:9px;margin-top:3px;background:rgba(255,255,255,.15)}
-.etq.entra{background:#2e7d32}.etq.pasa{background:rgba(0,0,0,.4)}.etq.reparte{background:#6d4c41}
-.rcarta{height:58px;margin-top:4px;display:flex;justify-content:center;align-items:center}
-.rcarta img{height:58px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.centro{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
-.muestra{text-align:center;font-size:14px}
-.muestra img{height:92px;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.5);display:block;margin:0 auto 3px}
-.muestra.cogida img{opacity:.35}
-.plato{background:var(--panel);border-radius:50%;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;border:3px solid rgba(242,193,78,.6)}
-.plato b{font-size:30px;color:var(--oro);line-height:1}
-.mitad{text-align:center}
-.mitad img{height:92px;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.mitad .vacio{width:62px;height:92px;border:2px dashed rgba(255,255,255,.25);border-radius:7px;margin:0 auto}
-.msj{text-align:center;min-height:52px;font-size:19px;font-weight:700;margin:6px 0;line-height:1.3}
-.msj small{display:block;font-weight:500;font-size:15px;opacity:.85}
-.yo{background:var(--panel);border:2px solid transparent;border-radius:16px;padding:8px 6px 10px}
-.yocab{display:flex;justify-content:space-between;align-items:center;padding:0 6px 6px;font-size:16px}
-.mano{display:flex;justify-content:center;gap:4px;min-height:118px;align-items:flex-end}
-.carta{width:min(19vw,82px);border-radius:7px;box-shadow:0 5px 12px rgba(0,0,0,.45);transition:transform .15s,opacity .15s;position:relative}
-.carta img{width:100%;display:block;border-radius:7px}
-.carta.marcada{transform:translateY(-16px)}
-.carta.marcada::after{content:"↺";position:absolute;top:-6px;right:-4px;background:var(--rojo);color:#fff;border-radius:50%;width:24px;height:24px;font-size:16px;display:flex;align-items:center;justify-content:center;font-weight:900}
-.mano.jugando .carta:not(.legal){opacity:.38}
-.mano.jugando .carta.legal{transform:translateY(-8px)}
-.botones{display:flex;gap:8px;margin-top:10px}
-.botones button{flex:1;font-size:20px;padding:14px 8px}
-.ganabaza{outline:4px solid var(--oro);outline-offset:2px}
-.velo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
-.velo>div{background:var(--tapete2);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;max-width:420px;width:100%}
-.velo h2{margin:0 0 10px;font-size:23px;text-align:center}
-.res{list-style:none;padding:0;margin:0 0 6px}
-.res li{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:17px}
+/* Lo propio de la mesa del julepe (el resto es el estilo de Mi Chinchorro) */
+.carta.dorso::before{content:"MN"}
+.jrivales{flex-wrap:wrap}
+.jrivales.muchos .rival{flex:1 1 31%}
+.rival{position:relative}
+.rival .pts{font-size:14px;opacity:.9;white-space:nowrap}
+.rival .rtxt .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrivales .avatar{width:36px;height:36px}
+.jetq{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;min-height:20px}
+.etq{font-size:12px;font-weight:800;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.16);white-space:nowrap}
+.etq.entra{background:#2e7d32}.etq.pasa{background:rgba(0,0,0,.45);opacity:.85}.etq.reparte{background:#6d4c41}.etq.bazas{background:var(--oro);color:#3b2a00}
+.jmesa{display:flex;align-items:center;justify-content:center;gap:12px;min-height:128px;padding:4px 0;flex:1 1 auto}
+.jmuestra{position:relative;width:118px;height:122px;flex:0 0 auto;text-align:center}
+.jmuestra .carta{position:absolute;width:56px}
+.jmuestra .muestraC{left:50px;top:10px;transform:rotate(90deg)}
+.jmuestra .mazoC{left:2px;top:4px}
+.jmuestra.cogida .muestraC{opacity:.35}
+.jmuestra small{position:absolute;left:0;right:0;bottom:-4px;font-size:13px;font-weight:800;line-height:1.1;text-shadow:0 1px 2px #000}
+.jbaza{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px;flex:1 1 auto;min-height:110px}
+.jjugada{display:flex;flex-direction:column;align-items:center;gap:2px}
+.jjugada .carta{width:min(14vw,64px)}
+.jjugada .avatar{width:24px;height:24px}
+.jjugada.nueva .carta{visibility:hidden}
+.jjugada.gana .carta{box-shadow:0 0 0 4px var(--oro),0 6px 14px rgba(0,0,0,.5)}
+.plato{display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:var(--panel);border:3px solid rgba(242,193,78,.65);flex:0 0 auto;font-size:12px;font-weight:700}
+.plato b{font-size:26px;color:var(--oro);line-height:1}
+.yo .avatar{width:34px;height:34px}
+.yo .quien{flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#juego .mano{--cols:5;--cw:min(17.5vw,96px);--gap:6px;flex:0 0 auto;padding:16px 0 4px}
+.mano.jugando .carta:not(.legal){opacity:.38;filter:saturate(.6)}
+.mano.jugando .carta.legal{transform:translateY(-10px)}
+.mano.apagada{opacity:.55}
+.mano .carta.marcada{transform:translateY(-16px);box-shadow:0 0 0 4px #e5533d,0 10px 18px rgba(0,0,0,.5)}
+.mano .carta.marcada::before{content:"↺";position:absolute;top:-10px;right:-8px;z-index:2;background:#e5533d;color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font:900 17px system-ui}
+.jbot{display:flex;gap:8px}
+.jbot button{flex:1;padding:14px 8px;font-size:21px;font-weight:800;background:rgba(255,255,255,.16);color:var(--txt)}
+.jbot button.si{background:var(--oro);color:#3b2a00;box-shadow:0 4px 0 #a8801f}
+.res{list-style:none;padding:0;margin:4px 0 8px}
+.res li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:18px}
+.res li .n{flex:1}
 .mas{color:#9be7a0;font-weight:800}.menos{color:#ff9a9a;font-weight:800}
+.fichasIni{background:var(--panel);padding:10px 20px;border-radius:16px;font-size:20px}
+.fichasIni b{color:var(--oro);font-size:26px}
+@media (max-height:700px){.jmesa{min-height:104px}.jjugada .carta{width:min(12vw,54px)}#juego .mano{--cw:min(16vw,80px)}}
 </style>
 </head>
 <body>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="p-oros" viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#f1b800" stroke="#9a6b00" stroke-width="5"/><circle cx="50" cy="50" r="27" fill="#ffd54a" stroke="#9a6b00" stroke-width="4"/><circle cx="50" cy="50" r="9" fill="#9a6b00"/></symbol>
+    <symbol id="p-copas" viewBox="0 0 100 100"><path d="M16 12H84Q86 58 50 64Q14 58 16 12Z" fill="#d93a32" stroke="#8e1c16" stroke-width="4"/><rect x="18" y="12" width="64" height="9" fill="#f1b800"/><rect x="44" y="62" width="12" height="18" fill="#f1b800" stroke="#8e1c16" stroke-width="3"/><ellipse cx="50" cy="86" rx="26" ry="9" fill="#d93a32" stroke="#8e1c16" stroke-width="4"/></symbol>
+    <symbol id="p-espadas" viewBox="0 0 100 100"><path d="M50 2L59 14V64H41V14Z" fill="#9cc3f0" stroke="#1e4f9a" stroke-width="4"/><rect x="20" y="62" width="60" height="10" rx="5" fill="#1e4f9a"/><rect x="44" y="72" width="12" height="17" fill="#f1b800" stroke="#1e4f9a" stroke-width="3"/><circle cx="50" cy="93" r="6" fill="#1e4f9a"/></symbol>
+    <symbol id="p-bastos" viewBox="0 0 100 100"><path d="M40 95Q35 52 31 16Q50 -2 69 16Q65 52 60 95Z" fill="#6aa84f" stroke="#255c22" stroke-width="4"/><circle cx="41" cy="38" r="6" fill="#255c22"/><circle cx="60" cy="54" r="6" fill="#255c22"/><circle cx="45" cy="72" r="5" fill="#255c22"/><path d="M38 18Q50 10 62 18" stroke="#c9e8b5" stroke-width="4" fill="none"/></symbol>
+  </defs>
+</svg>
 
-<!-- ===== Inicio ===== -->
+<!-- ============ INICIO ============ -->
 <section id="inicio">
-  <div class="cab"><a href="../">← Menú</a><h1>🂠 Julepe</h1><span style="width:72px"></span></div>
-  <div class="caja">
-    <h2>¿Cuántos jugáis?</h2>
-    <div class="fila" id="optN"></div>
-    <h2>Nivel de los rivales</h2>
-    <div class="fila" id="optNivel"></div>
-    <h2>Tu nombre</h2>
-    <input id="nombre" maxlength="14" autocomplete="off">
-    <button class="si grande" id="bEmpezar">Empezar</button>
-    <button class="grande oculto" id="bSeguir">Seguir la partida</button>
-  </div>
-  <div class="caja reglas">
-    <h2>Cómo se juega</h2>
+  <div class="abanico" id="abanico"></div>
+  <h1>El <span>Julepe</span></h1>
+  <div class="quiensoy"><span class="avatar" id="miAvInicio"></span></div>
+  <div class="fichasIni">Tus fichas: <b id="fichasIni">20</b><div class="pie" id="estadIni"></div></div>
+  <button class="grande oculto" id="bContinuar">▶ Seguir la partida</button>
+  <button class="grande" id="bJugar">🂠 Partida nueva</button>
+  <button class="secund" id="bAjustes">⚙️ Ajustes</button>
+  <button class="secund" id="bRadioIni">📻 Música</button>
+  <button class="secund" id="bReglas">📖 Cómo se juega</button>
+  <button class="secund" id="bMenu">← Volver a MisNaipes</button>
+  <div class="pie">Las fichas son de mentira 😉</div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section id="ajustes" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>Ajustes</h2></div>
+  <div id="notaPartida" class="nota oculto" style="margin-bottom:10px">Hay una partida empezada: el número de jugadores y los rivales cambian en la próxima partida nueva.</div>
+  <div id="opciones"></div>
+  <button class="secund" id="bReset" style="margin:16px auto 24px">↺ Volver a los ajustes de siempre</button>
+</section>
+
+<!-- ============ REGLAS ============ -->
+<section id="reglas" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>Cómo se juega</h2></div>
+  <div class="grupo reglas">
     <ul>
-      <li>Cada uno pone 1 ficha en el <b>plato</b> y se reparten <b>5 cartas</b>. La carta de <b>muestra</b> marca el triunfo.</li>
-      <li>Por turnos, cada uno dice si <b>entra</b> o <b>pasa</b>. Si nadie entra, todos ponen otra vez y se reparte de nuevo.</li>
-      <li>Los que entran pueden <b>cambiar hasta 5 cartas</b>. El que reparte puede quedarse la muestra.</li>
-      <li>Se juegan 5 bazas: hay que <b>asistir</b> al palo (y subir si puedes); si no tienes, <b>fallar</b> con triunfo.</li>
-      <li>Orden: as, tres, rey, caballo, sota, 7, 6, 5, 4, 2.</li>
-      <li>Quien hace más bazas se lleva el plato. Quien hace menos de 2 hace <b>julepe</b> y paga lo que había en el plato.</li>
+      <li>Se juega de <b>3 a 6</b>. Cada uno pone <b>1 ficha en el plato</b> y se reparten <b>5 cartas</b>. La carta de <b>muestra</b> marca el palo que manda: el <b>triunfo</b>.</li>
+      <li>Empezando por el de al lado del que reparte, cada uno dice si <b>entra</b> o <b>pasa</b>. El que reparte habla el último. Si <b>nadie entra</b>, todos vuelven a poner y se reparte otra vez: el plato crece.</li>
+      <li>Los que entran pueden <b>cambiar hasta 5 cartas</b>. El que reparte puede <b>quedarse la muestra</b> a cambio de una de las suyas.</li>
+      <li>Se juegan <b>5 bazas</b>. Hay que <b>asistir</b> al palo que sale y <b>subir</b> si se puede. Si no tienes de ese palo, tienes que <b>fallar</b> con triunfo (y montar si ya han fallado).</li>
+      <li>Orden de las cartas, de más a menos: <b>as, tres, rey, caballo, sota, 7, 6, 5, 4 y 2</b>.</li>
+      <li>Quien hace <b>más bazas</b> se lleva el plato. Quien hace <b>menos de 2</b> hace <b>julepe</b> y paga lo que había en el plato, que se queda para la mano siguiente.</li>
+      <li>Si <b>solo entra uno</b>, se lleva el plato sin jugar. Si hay <b>empate</b> a bazas, el plato se queda.</li>
     </ul>
+    <p>💡 Cuando te toca echar carta, las que puedes jugar se <b>levantan</b> y las demás se apagan.</p>
   </div>
 </section>
 
-<!-- ===== Mesa ===== -->
-<section id="mesa" class="oculto">
-  <div class="cab"><button id="bSalir">← Salir</button><h1 id="titMano">Mano 1</h1><span style="width:72px"></span></div>
-  <div class="rivales" id="rivales"></div>
-  <div class="centro">
-    <div class="muestra" id="muestra"></div>
-    <div class="plato"><b id="plato">0</b>en el plato</div>
-    <div class="mitad" id="miBaza"></div>
+<!-- ============ JUEGO ============ -->
+<section id="juego" class="oculto">
+  <div class="cab"><button class="volver" id="bSalir">☰ Salir</button><div class="info" id="infoMano">Mano 1</div><button class="radioBtn" id="bRadio" aria-label="Radio">📻</button></div>
+  <div class="rivales jrivales" id="rivales"></div>
+  <div class="jmesa">
+    <div class="jmuestra" id="jMuestra"></div>
+    <div class="jbaza" id="jBaza"></div>
+    <div class="plato" id="mPlato"><b id="plato">0</b>plato</div>
   </div>
-  <div class="msj" id="msj"></div>
-  <div class="yo" id="yo">
-    <div class="yocab"><b id="yoNom"></b><span id="yoInfo"></span></div>
-    <div class="mano" id="mano"></div>
-    <div class="botones" id="botones"></div>
-  </div>
+  <div class="mensaje" id="mensaje">…</div>
+  <div class="yo" id="yo"><span class="avatar" id="yoAv"></span><div class="quien"><b id="yoNom">Tú</b><span id="yoInfo"></span></div></div>
+  <div class="mano" id="mano"></div>
+  <div class="jbot" id="botones"></div>
 </section>
 
-<div class="velo oculto" id="velo"><div id="veloIn"></div></div>
+<div class="velo oculto" id="velo"><div class="ventana" id="ventana"></div></div>
+<div class="aviso oculto" id="aviso"></div>
 
+<!-- Motor del julepe (también lo usan las pruebas: herramientas/julepe-node.js) -->
 <script src="reglas.js"></script>
 <script src="bots.js"></script>
+<!-- Pantalla: lo de ../comun/ es lo mismo que en Mi Chinchorro -->
+<script src="base.js"></script>
+<script src="../comun/avatares.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="ajustes.js"></script>
 <script src="mesa.js"></script>
+<script src="../comun/radio.js"></script>
 </body>
 </html>

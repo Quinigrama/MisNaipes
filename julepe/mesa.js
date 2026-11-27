@@ -1,236 +1,338 @@
-// Julepe · la mesa (pantalla). Las reglas están en reglas.js y las rivales en bots.js.
-// Tú eres siempre la jugadora 0; las demás van en orden de juego (la 1 juega justo después de ti).
+// Julepe · la mesa: rivales con los personajes de Mi Chinchorro, cartas que vuelan, sonidos, voces y comentarios.
+// Las reglas están en reglas.js y la forma de jugar de las rivales en bots.js. Tú eres siempre la jugadora 0;
+// las demás van en orden de juego (la 1 juega justo después de ti).
 'use strict';
 usarAzarFuerte();
 
-const $ = id => document.getElementById(id);
-const LETRA_J = 'oceb';
-const imgCarta = c => `../naipes/${String(c.r).padStart(2, '0')}${LETRA_J[c.s]}.jpg`;
-const NOMBRES_BOT = ['Carmen', 'Paco', 'Lola', 'Manolo', 'Pepa'];
-const NIVELES = ['🟢 Fácil', '🟡 Normal', '🔴 Difícil', '🧠 Experta'], EMO_NIV = ['🟢', '🟡', '🔴', '🧠'];
-const CLAVE_PREF = 'mn-julepe-pref', CLAVE_PARTIDA = 'mn-julepe-partida';
-const leer = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
-
-let PREF = Object.assign({ n: 4, nivel: 1, nombre: 'Yo' }, leer(CLAVE_PREF));
-let reloj = null;            // temporizador de la jugada de la máquina
-let marcadas = new Set();    // cartas que vas a cambiar
+const CLAVE_PARTIDA = 'mn-julepe-partida', CLAVE_ESTAD = 'mn-julepe-estad';
+let reloj = null;             // temporizador de la jugada de la máquina
+let ocupado = false;          // hay una animación en marcha: no se acepta otro toque
+let marcadas = new Set();     // cartas que vas a cambiar
 let cogerMuestra = false;
-let pausaBaza = false;       // enseñando la baza recién terminada
-let fichasAntes = null;      // para el resumen de la mano
-let ultimaFase = null;
+let pausaBaza = false;        // enseñando la baza recién terminada
+let llegando = null;          // id de la carta que va volando a la mesa (se pinta oculta)
+let nuevas = new Set();       // cartas que te han llegado en el cambio
+let fichasAntes = null, ultimaFase = null, eraMiTurno = false, enPartida = false;
 
-/* ---------- Inicio ---------- */
-function pintarInicio() {
-  $('optN').innerHTML = [3, 4, 5, 6].map(n => `<button data-n="${n}" class="${PREF.n === n ? 'sel' : ''}">${n}</button>`).join('');
-  $('optNivel').innerHTML = NIVELES.map((t, v) => [v, t]).map(([v, t]) => `<button data-nv="${v}" class="${PREF.nivel === v ? 'sel' : ''}">${t}</button>`).join('');
-  $('nombre').value = PREF.nombre;
-  const p = leer(CLAVE_PARTIDA);
-  $('bSeguir').classList.toggle('oculto', !p);
-  if (p) $('bSeguir').textContent = `Seguir la partida (${p.nombres.length} jugadores, mano ${p.manoN + 1})`;
-}
-$('optN').onclick = e => { const b = e.target.closest('button'); if (b) { PREF.n = +b.dataset.n; guardar(CLAVE_PREF, PREF); pintarInicio(); } };
-$('optNivel').onclick = e => { const b = e.target.closest('button'); if (b) { PREF.nivel = +b.dataset.nv; guardar(CLAVE_PREF, PREF); pintarInicio(); } };
-$('nombre').oninput = () => { PREF.nombre = $('nombre').value.trim() || 'Yo'; guardar(CLAVE_PREF, PREF); };
+const VEL = () => [1.45, 1, 0.6][PREF.velocidad ?? 1];
+const VUELO = () => [720, 520, 330][PREF.velocidad ?? 1];
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const avatarDe = i => i === 0 ? miAvatar() : (PERSONAJES[J.jug[i].nombre] ? J.jug[i].nombre : `letra:${J.jug[i].nombre[0]}:#3b6fd1`);
+const sitio = i => i === 0 ? $('yoAv') : document.querySelector(`.rival[data-i="${i}"] .avatar`);
 
-$('bEmpezar').onclick = () => {
-  if (leer(CLAVE_PARTIDA) && !confirm('Hay una partida guardada. ¿Empezar una nueva desde cero?')) return;
-  const n = PREF.n;
-  nuevaPartidaJ({
-    nombres: [PREF.nombre, ...NOMBRES_BOT.slice(0, n - 1)],
-    humanos: [true, ...Array(n - 1).fill(false)],
-    niveles: [1, ...Array(n - 1).fill(PREF.nivel)],
-    puesta: 1, fichas: 20
+/* ---------- Cartas que vuelan (como en Mi Chinchorro) ---------- */
+function volar(desde, hasta, html, ms) {
+  sonar('carta');
+  return new Promise(res => {
+    if (!desde || !hasta || document.hidden) return res();
+    const a = desde.getBoundingClientRect ? desde.getBoundingClientRect() : desde;
+    const b = hasta.getBoundingClientRect ? hasta.getBoundingClientRect() : hasta;
+    if (!a.width || !b.width) return res();
+    const w = 64, h = 96;
+    const tam = r => Math.max(0.35, Math.min(1.3, Math.min(r.width / w, r.height / h)));
+    const e0 = tam(a), e1 = tam(b);
+    const el = document.createElement('div');
+    el.className = 'vuelo'; el.innerHTML = html;
+    Object.assign(el.style, { left: (a.left + a.width / 2 - w / 2) + 'px', top: (a.top + a.height / 2 - h / 2) + 'px', width: w + 'px' });
+    document.body.appendChild(el);
+    const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+    const an = el.animate([
+      { transform: `translate(0,0) scale(${e0}) rotate(0deg)` },
+      { transform: `translate(${dx / 2}px,${dy / 2 - 24}px) scale(${Math.max(e0, e1) + 0.08}) rotate(${dx > 0 ? 8 : -8}deg)`, offset: 0.5 },
+      { transform: `translate(${dx}px,${dy}px) scale(${e1}) rotate(0deg)` }
+    ], { duration: ms, easing: 'ease-in-out' });
+    const fin = () => { el.remove(); res(); };
+    an.onfinish = fin; an.oncancel = fin;
   });
-  arrancarMano();
+}
+
+/* ---------- Lo que dicen los personajes ---------- */
+const FRASES = {
+  entra: ['Entro', 'Yo entro', 'Voy', 'Me la juego', 'Venga, entro', 'Aquí estoy yo'],
+  pasa: ['Paso', 'Yo paso', 'Con esto no voy', 'Paso, paso', 'Esta vez no', 'Me retiro'],
+  muestra: ['Me quedo la muestra', 'La muestra para mí'],
+  plato: ['¡Para mí el plato!', '¡Plato! 😄', 'Esto es mío', '¡Qué bien me ha salido!', 'A la buchaca'],
+  solo: ['Pues me lo llevo sin jugar', 'Gracias por el plato 😄', '¿Nadie? Para mí'],
+  julepe: ['¡Ay, julepe!', 'Vaya julepe…', 'Pago, qué remedio', '¡Qué mala suerte!', 'Me han dado julepe 😩'],
+  tuJulepe: ['¡Julepe! 😜', 'Te ha tocado pagar', 'Ese julepe duele, ¿eh?', 'Otra vez será'],
+  nadie: ['Otra vez a poner…', '¡Qué miedosos estamos!', 'Pues a repartir otra vez'],
+  baza: ['¡Mía!', 'Esta baza para mí', 'Toma ya', '¡Arrastro!']
 };
-$('bSeguir').onclick = () => {
-  const p = leer(CLAVE_PARTIDA); if (!p) return;
+const azar = l => l[Math.floor(Math.random() * l.length)];
+function bocadillo(i, f) {
+  const caja = document.querySelector(`.rival[data-i="${i}"]`); if (!caja) return;
+  document.querySelectorAll(`.bocadillo[data-i="${i}"]`).forEach(b => b.remove());
+  const b = document.createElement('div');
+  b.className = 'bocadillo'; b.dataset.i = i; b.textContent = f;
+  hablar(J.jug[i].nombre, f);
+  document.body.appendChild(b);
+  const r = caja.getBoundingClientRect(), bw = b.offsetWidth, cx = r.left + r.width / 2;
+  const left = Math.max(8, Math.min(window.innerWidth - bw - 8, cx - bw / 2));
+  b.style.left = left + 'px'; b.style.top = (r.bottom + 8) + 'px'; b.style.setProperty('--fl', (cx - left) + 'px');
+  setTimeout(() => b.classList.add('fuera'), 2300 * VEL());
+  setTimeout(() => b.remove(), 2700 * VEL());
+}
+// importancia: 1 = se dice también con «Pocos»; 2 = solo con «Muchos»
+function decir(i, tipo, importancia = 2) {
+  if (i === 0 || !(PREF.charla >= importancia) || !J.jug[i]) return;
+  bocadillo(i, azar(FRASES[tipo]));
+}
+
+/* ---------- Empezar, seguir y salir ---------- */
+$('bJugar').onclick = () => {
+  if (LS.get(CLAVE_PARTIDA, null)) return ventana('<h2>¿Partida nueva?</h2><div class="sub">La partida guardada se pierde y todos empiezan con ' + JP.fichas + ' fichas.</div>',
+    [{ t: '🂠 Sí, partida nueva', f: nuevaPartida }, { t: 'No', clase: 'no' }]);
+  nuevaPartida();
+};
+function nuevaPartida() {
+  if (!PREF.perfilHecho) return pedirPerfil();
+  const riv = rivalesJulepe();
+  nuevaPartidaJ({ nombres: [PREF.nombre || 'Yo', ...riv], humanos: [true, ...riv.map(() => false)], niveles: [1, ...riv.map(nivelRival)], puesta: 1, fichas: JP.fichas });
+  fichasAntes = null; ultimaFase = null;
+  arrancarMano();
+}
+$('bContinuar').onclick = () => {
+  const p = LS.get(CLAVE_PARTIDA, null); if (!p) return;
   nuevaPartidaJ({ nombres: p.nombres, humanos: p.nombres.map((_, i) => i === 0), niveles: p.niveles, puesta: p.puesta, fichas: 0 });
+  J.jug[0].nombre = PREF.nombre || p.nombres[0];
   p.fichas.forEach((f, i) => J.jug[i].fichas = f);
   J.plato = p.plato; J.dealer = p.dealer; J.manoN = p.manoN;
+  fichasAntes = null; ultimaFase = null;
   arrancarMano();
 };
+$('bMenu').onclick = () => location.href = '../';
 $('bSalir').onclick = () => {
-  if (J && J.fase !== 'fin' && J.fase !== 'nadie' && !confirm('¿Salir? La mano a medias no cuenta; la partida sigue donde acabó la mano anterior.')) return;
-  clearTimeout(reloj); cerrarVelo(); ir('inicio');
+  const salir = () => { clearTimeout(reloj); enPartida = false; ocupado = false; document.querySelectorAll('.bocadillo,.vuelo').forEach(e => e.remove()); ir('inicio'); };
+  if (J.fase === 'fin' || J.fase === 'nadie') return salir();
+  ventana('<h2>¿Salir de la mesa?</h2><div class="sub">La mano a medias no cuenta: la partida sigue donde acabó la mano anterior.</div>',
+    [{ t: 'Salir', f: salir }, { t: 'Seguir jugando', clase: 'no' }]);
 };
-function ir(id) { for (const s of document.querySelectorAll('section')) s.classList.toggle('oculto', s.id !== id); if (id === 'inicio') pintarInicio(); scrollTo(0, 0); }
-
 function guardarPartida() {
-  guardar(CLAVE_PARTIDA, { nombres: J.jug.map(p => p.nombre), niveles: J.jug.map(p => p.nivel), puesta: J.puesta, fichas: J.jug.map(p => p.fichas), plato: J.plato, dealer: J.dealer, manoN: J.manoN });
+  LS.set(CLAVE_PARTIDA, { nombres: J.jug.map(p => p.nombre), niveles: J.jug.map(p => p.nivel), puesta: J.puesta, fichas: J.jug.map(p => p.fichas), plato: J.plato, dealer: J.dealer, manoN: J.manoN });
 }
 
 /* ---------- Bucle de juego ---------- */
-function arrancarMano() {
-  clearTimeout(reloj); cerrarVelo();
+async function arrancarMano() {
+  clearTimeout(reloj); $('velo').classList.add('oculto');
   if (ultimaFase !== 'nadie' || !fichasAntes) fichasAntes = J.jug.map(p => p.fichas);
-  marcadas.clear(); cogerMuestra = false; pausaBaza = false;
+  marcadas.clear(); nuevas.clear(); cogerMuestra = false; pausaBaza = false; llegando = null;
   repartirJ();
-  ir('mesa');
-  paso();
+  enPartida = true; ir('juego');
+  ocupado = true; pintar();
+  // barajar y repartir: una carta boca abajo vuela a cada sitio
+  sonar('mezcla'); await espera(250);
+  const mazo = $('jMuestra');
+  for (let k = 1; k <= J.jug.length; k++) { const i = (J.dealer + k) % J.jug.length; volar(mazo, sitio(i), dorsoHTML, VUELO() * 0.7); await espera(90); }
+  await espera(VUELO() * 0.7);
+  ocupado = false; paso();
 }
 
 function paso() {
+  if (!enPartida) return;
   pintar();
   ultimaFase = J.fase;
   if (J.fase === 'nadie') return verNadie();
   if (J.fase === 'fin') return verResultado();
-  const t = J.turno;
-  if (J.jug[t].humano) return;                         // te toca: esperar a que toques
-  const yoJuego = J.jug[0].entra || J.fase === 'decidir';
-  const espera = J.fase === 'jugar' ? (yoJuego ? 800 : 550) : 650;
-  reloj = setTimeout(() => jugadaMaquina(t), espera);
+  const t = J.turno, mio = J.jug[t].humano;
+  if (mio && !eraMiTurno) vibrar('turno');
+  eraMiTurno = mio;
+  if (mio) return;                                         // te toca: esperar a que toques
+  const miraSolo = !J.jug[0].entra && J.fase !== 'decidir';
+  const ms = (J.fase === 'jugar' ? (miraSolo ? 520 : 780) : 700) * VEL();
+  reloj = setTimeout(() => jugadaMaquina(t), ms);
 }
 
-function jugadaMaquina(t) {
-  if (J.fase === 'decidir') decidirJ(t, botDecide(t));
-  else if (J.fase === 'cambio') { const r = botCambia(t); cambiarJ(t, r.ids, r.muestra); }
-  else if (J.fase === 'jugar') return tras(jugarCartaJ(t, botJuega(t).id));
+async function jugadaMaquina(t) {
+  if (!enPartida) return;
+  ocupado = true;
+  try {
+    if (J.fase === 'decidir') {
+      const e = botDecide(t); decidirJ(t, e);
+      decir(t, e ? 'entra' : 'pasa', 2);
+    } else if (J.fase === 'cambio') {
+      const r = botCambia(t); cambiarJ(t, r.ids, r.muestra);
+      if (r.muestra) decir(t, 'muestra', 2);
+      pintar();
+      if (r.ids.length) { await volar(sitio(t), $('jMuestra'), dorsoHTML, VUELO() * 0.8); await volar($('jMuestra'), sitio(t), dorsoHTML, VUELO() * 0.8); }
+    } else if (J.fase === 'jugar') {
+      const c = botJuega(t), desde = sitio(t).getBoundingClientRect();
+      const r = jugarCartaJ(t, c.id);
+      await animarJugada(desde, c, r);
+    }
+  } finally { ocupado = false; }
   paso();
 }
 
-// después de echar una carta: si se ha cerrado una baza, se enseña un momento
-function tras(r) {
-  if (r && r.baza !== undefined) {
-    pausaBaza = true; pintar();
-    reloj = setTimeout(() => { pausaBaza = false; paso(); }, J.jug[0].entra ? 1500 : 1000);
-    return;
-  }
-  paso();
+// la carta vuela desde donde estaba hasta su sitio en la mesa; si se cierra la baza, se enseña y se la lleva quien gana
+async function animarJugada(desde, c, r) {
+  const cierra = r && r.baza !== undefined;
+  pausaBaza = cierra; llegando = c.id; pintar();
+  const dest = document.querySelector('.jjugada.nueva');
+  await volar(desde, dest, htmlCarta(c), VUELO());
+  llegando = null; pintar();
+  if (!cierra) return;
+  const g = J.ultimaBaza.gana;
+  await espera(650 * VEL());
+  if (J.jug[g].bazas === 3 || (g !== 0 && Math.random() < 0.25)) decir(g, 'baza', 2);
+  await espera(550 * VEL());
+  const cartas = [...document.querySelectorAll('.jjugada')], hasta = sitio(g);
+  cartas.forEach(e => e.style.visibility = 'hidden');
+  await Promise.all(cartas.map((e, k) => espera(k * 50).then(() => volar(e.querySelector('.carta'), hasta, dorsoHTML, VUELO() * 0.7))));
+  pausaBaza = false;
 }
 
 /* ---------- Lo que haces tú ---------- */
-$('mano').onclick = e => {
-  const el = e.target.closest('.carta'); if (!el || pausaBaza) return;
+$('mano').onclick = async e => {
+  const el = e.target.closest('.carta'); if (!el || ocupado || !enPartida) return;
   const id = +el.dataset.id;
   if (J.fase === 'cambio' && J.turno === 0) {
     if (marcadas.has(id)) marcadas.delete(id);
-    else if (marcadas.size < maxCambio()) marcadas.add(id);
+    else if (marcadas.size < maxCambio()) { marcadas.add(id); sonar('carta'); }
+    else aviso(`Como mucho ${maxCambio()}`);
     if (!marcadas.size) cogerMuestra = false;
     pintar();
   } else if (J.fase === 'jugar' && J.turno === 0) {
-    if (!legalesJ(0).some(c => c.id === id)) return aviso();
-    tras(jugarCartaJ(0, id));
+    if (!legalesJ(0).some(c => c.id === id)) return aviso(J.baza.length ? 'Esa no puede ser: hay que asistir o fallar' : 'Esa no puede ser');
+    const c = J.jug[0].mano.find(x => x.id === id), desde = el.getBoundingClientRect();
+    ocupado = true; eraMiTurno = false;
+    try { const r = jugarCartaJ(0, id); nuevas.clear(); await animarJugada(desde, c, r); } finally { ocupado = false; }
+    paso();
   }
 };
 const maxCambio = () => Math.min(5, J.mazo.length + (cogerMuestra ? 1 : 0));
 
-$('botones').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
+$('botones').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || ocupado) return;
   const a = b.dataset.a;
-  if (a === 'entro' || a === 'paso') { decidirJ(0, a === 'entro'); paso(); }
+  if (a === 'entro' || a === 'paso') { eraMiTurno = false; decidirJ(0, a === 'entro'); paso(); }
   else if (a === 'muestra') {
     cogerMuestra = !cogerMuestra;
-    if (cogerMuestra && !marcadas.size) { /* hace falta soltar una: se marca la peor */ const m = J.jug[0].mano.slice().sort((x, y) => (x.s === J.triunfo) - (y.s === J.triunfo) || fuerzaJ(x) - fuerzaJ(y))[0]; marcadas.add(m.id); }
+    if (cogerMuestra && !marcadas.size) {   // hay que soltar una: se marca la peor (puedes cambiarla)
+      const m = J.jug[0].mano.slice().sort((x, y) => (x.s === J.triunfo) - (y.s === J.triunfo) || fuerzaJ(x) - fuerzaJ(y))[0];
+      marcadas.add(m.id);
+    }
     pintar();
+  } else if (a === 'cambiar') {
+    const antes = new Set(J.jug[0].mano.map(c => c.id)), n = marcadas.size;
+    eraMiTurno = false; ocupado = true;
+    try {
+      cambiarJ(0, [...marcadas], cogerMuestra); marcadas.clear(); cogerMuestra = false;
+      nuevas = new Set(J.jug[0].mano.filter(c => !antes.has(c.id)).map(c => c.id));
+      if (n) { pintar(); await volar($('jMuestra'), $('mano'), dorsoHTML, VUELO() * 0.8); }
+    } finally { ocupado = false; }
+    paso();
   }
-  else if (a === 'cambiar') { cambiarJ(0, [...marcadas], cogerMuestra); marcadas.clear(); cogerMuestra = false; paso(); }
 };
-function aviso() { const m = $('msj'); m.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 250 }); }
 
 /* ---------- Pintar la mesa ---------- */
-const PALO_TXT = ['oros', 'copas', 'espadas', 'bastos'];
-function cartaEnMesa(i) {                       // la carta que la jugadora i tiene echada en la baza
-  const baza = pausaBaza ? J.ultimaBaza.cartas : J.baza;
-  return baza.find(x => x.i === i);
-}
+const nivEmo = i => ['🟢', '🟡', '🔴', '🧠'][J.jug[i].nivel] || '';
 function etiquetas(i) {
   const p = J.jug[i], t = [];
   if (i === J.dealer) t.push('<span class="etq reparte">reparte</span>');
   if (p.decision) t.push(`<span class="etq ${p.decision}">${p.decision === 'entra' ? 'entra' : 'pasa'}</span>`);
-  if (J.fase === 'cambio' || J.fase === 'jugar') { if (p.cambio) t.push(`<span class="etq">cambió ${p.cambio.n}${p.cambio.muestra ? ' + muestra' : ''}</span>`); }
-  if (J.fase === 'jugar' && p.entra) t.push(`<span class="etq">${p.bazas} baza${p.bazas === 1 ? '' : 's'}</span>`);
-  return t.join(' ');
+  if (p.cambio && J.fase !== 'jugar') t.push(`<span class="etq">cambió ${p.cambio.n}${p.cambio.muestra ? ' + muestra' : ''}</span>`);
+  if (J.fase === 'jugar' && p.entra) t.push(`<span class="etq bazas">${p.bazas} baza${p.bazas === 1 ? '' : 's'}</span>`);
+  return t.join('');
 }
 function pintar() {
-  const n = J.jug.length, turno = J.turno, enJuego = J.fase === 'decidir' || J.fase === 'cambio' || J.fase === 'jugar';
-  const gana = pausaBaza ? J.ultimaBaza.gana : null;
-  $('titMano').textContent = `Mano ${J.manoN}`;
+  const n = J.jug.length, turno = J.turno, enJuego = ['decidir', 'cambio', 'jugar'].includes(J.fase);
+  $('infoMano').innerHTML = `Mano ${J.manoN}<br><small>${n} jugadores</small>`;
   $('plato').textContent = J.plato;
   // rivales
   let h = '';
   for (let i = 1; i < n; i++) {
-    const p = J.jug[i], c = cartaEnMesa(i);
-    const fuera = (J.fase === 'cambio' || J.fase === 'jugar') && !p.entra;
-    h += `<div class="rival ${enJuego && turno === i && !pausaBaza ? 'turno' : ''} ${fuera ? 'fuera' : ''}">
-      <div class="rnom">${EMO_NIV[p.nivel] || ''} ${p.nombre}</div><div class="rfi">🪙 ${p.fichas}</div>${etiquetas(i)}
-      <div class="rcarta">${c ? `<img src="${imgCarta(c.c)}" alt="" class="${gana === i ? 'ganabaza' : ''}">` : ''}</div></div>`;
+    const p = J.jug[i], fuera = (J.fase === 'cambio' || J.fase === 'jugar') && !p.entra;
+    h += `<div class="rival ${enJuego && turno === i && !pausaBaza ? 'turno' : ''} ${fuera ? 'fuera' : ''}" data-i="${i}">
+      <div class="rcab"><span class="avatar">${avatarSVG(avatarDe(i))}</span><div class="rtxt"><div class="nom">${esc(p.nombre)}</div><div class="pts">${nivEmo(i)}${p.fichas} 🪙</div></div></div>
+      <div class="jetq">${etiquetas(i)}</div></div>`;
   }
   $('rivales').innerHTML = h;
-  // muestra y tu carta en la mesa
-  $('muestra').className = 'muestra' + (J.muestraCogida ? ' cogida' : '');
-  $('muestra').innerHTML = `<img src="${imgCarta(J.muestra)}" alt="">Triunfo: <b>${PALO_TXT[J.triunfo]}</b>`;
-  const mia = cartaEnMesa(0);
-  $('miBaza').innerHTML = J.jug[0].entra && J.fase === 'jugar' || mia ? (mia ? `<img src="${imgCarta(mia.c)}" alt="" class="${gana === 0 ? 'ganabaza' : ''}">` : '<div class="vacio"></div>') + '<div style="font-size:14px">tu carta</div>' : '';
+  $('rivales').classList.toggle('muchos', n > 4);
+  // muestra y mazo
+  $('jMuestra').className = 'jmuestra' + (J.muestraCogida ? ' cogida' : '');
+  $('jMuestra').innerHTML = htmlCarta(J.muestra, 'muestraC') + (J.mazo.length ? '<div class="carta dorso mazoC"></div>' : '')
+    + `<small>Triunfo:<br>${PALOS[J.triunfo]}</small>`;
+  // la baza en la mesa
+  const baza = pausaBaza ? J.ultimaBaza.cartas : J.baza, gana = pausaBaza && llegando === null ? J.ultimaBaza.gana : null;
+  $('jBaza').innerHTML = baza.map(x => `<div class="jjugada ${x.c.id === llegando ? 'nueva' : ''} ${gana === x.i ? 'gana' : ''}"><span class="avatar">${avatarSVG(avatarDe(x.i))}</span>${htmlCarta(x.c)}</div>`).join('');
   // tú
   const yo = J.jug[0];
   $('yo').classList.toggle('turno', enJuego && turno === 0 && !pausaBaza);
+  $('yoAv').innerHTML = avatarSVG(avatarDe(0));
   $('yoNom').textContent = yo.nombre;
   $('yoInfo').innerHTML = `🪙 ${yo.fichas} ${etiquetas(0)}`;
-  const jugando = J.fase === 'jugar' && turno === 0 && !pausaBaza;
+  const jugando = J.fase === 'jugar' && turno === 0 && !pausaBaza && !ocupado;
   const leg = jugando ? new Set(legalesJ(0).map(c => c.id)) : null;
   const orden = yo.mano.slice().sort((a, b) => (a.s === J.triunfo) - (b.s === J.triunfo) || a.s - b.s || fuerzaJ(b) - fuerzaJ(a));
-  $('mano').className = 'mano' + (jugando ? ' jugando' : '');
-  $('mano').innerHTML = orden.map(c => `<div class="carta ${marcadas.has(c.id) ? 'marcada' : ''} ${leg && leg.has(c.id) ? 'legal' : ''}" data-id="${c.id}"><img src="${imgCarta(c)}" alt="${nombreCartaJ(c)}" draggable="false"></div>`).join('');
-  $('yo').style.opacity = (J.fase === 'cambio' || J.fase === 'jugar') && !yo.entra ? .55 : 1;
+  $('mano').className = 'mano' + (jugando ? ' jugando' : '') + ((J.fase === 'cambio' || J.fase === 'jugar') && !yo.entra ? ' apagada' : '');
+  $('mano').innerHTML = orden.map(c => htmlCarta(c, `${marcadas.has(c.id) ? 'marcada' : ''} ${leg && leg.has(c.id) ? 'legal' : ''} ${nuevas.has(c.id) ? 'nueva' : ''}`)).join('');
   pintarMensaje();
 }
 
 function pintarMensaje() {
-  const t = J.turno, quien = J.jug[t].nombre, yo = J.jug[0];
-  let m = '', sub = '', bot = '';
-  if (pausaBaza) {
+  const t = J.turno, quien = esc(J.jug[t].nombre), yo = J.jug[0];
+  let m = '', bot = '';
+  if (pausaBaza && llegando === null) {
     const g = J.ultimaBaza.gana;
-    m = g === 0 ? '¡Baza para ti! 👏' : `Baza para ${J.jug[g].nombre}`;
+    m = g === 0 ? '¡Baza para ti! 👏' : `Baza para ${esc(J.jug[g].nombre)}`;
   } else if (J.fase === 'decidir') {
     if (t === 0) {
-      m = '¿Entras o pasas?';
-      sub = J.dealer === 0 ? 'Repartes tú: si entras, podrás quedarte la muestra en el cambio.' : `Hay ${J.plato} en el plato. Si haces menos de 2 bazas, pagas ${J.plato}.`;
-      bot = `<button class="si" data-a="entro">Entro</button><button class="no" data-a="paso">Paso</button>`;
+      m = J.dealer === 0 ? '¿Entras? Repartes tú: podrás quedarte la muestra' : `¿Entras o pasas? Si haces menos de 2 bazas, pagas ${J.plato}`;
+      bot = `<button class="si" data-a="entro">Entro</button><button data-a="paso">Paso</button>`;
     } else m = `${quien} está pensando…`;
   } else if (J.fase === 'cambio') {
     if (t === 0) {
-      const max = maxCambio();
-      m = marcadas.size ? `Cambias ${marcadas.size} carta${marcadas.size > 1 ? 's' : ''}` : 'Toca las cartas que quieras cambiar';
-      sub = `Hasta ${max}.` + (cogerMuestra ? ' Te quedas la muestra en lugar de una de ellas.' : '');
-      if (J.dealer === 0 && !J.muestraCogida) bot += `<button data-a="muestra" class="${cogerMuestra ? 'si' : ''}">${cogerMuestra ? '✓ Me quedo la muestra' : 'Quedarme la muestra'}</button>`;
+      m = marcadas.size ? `Cambias ${marcadas.size} carta${marcadas.size > 1 ? 's' : ''}${cogerMuestra ? ' y te quedas la muestra' : ''}` : `Toca las cartas que quieras cambiar (hasta ${maxCambio()})`;
+      if (J.dealer === 0 && !J.muestraCogida) bot += `<button data-a="muestra" class="${cogerMuestra ? 'si' : ''}">${cogerMuestra ? '✓ Muestra' : 'Coger muestra'}</button>`;
       bot += `<button class="si" data-a="cambiar">${marcadas.size ? 'Cambiar' : 'No cambio'}</button>`;
-    } else m = `${quien} cambia cartas…`;
-    if (!yo.entra) sub = 'Has pasado: miras cómo juegan.';
+    } else m = yo.entra ? `${quien} cambia cartas…` : `Has pasado: ${quien} cambia cartas…`;
   } else if (J.fase === 'jugar') {
-    if (t === 0) { m = J.baza.length ? 'Te toca: echa una carta' : 'Sales tú'; sub = J.baza.length ? 'Las que puedes echar están levantadas.' : ''; }
-    else m = `Juega ${quien}…`;
-    if (!yo.entra) sub = 'Has pasado: miras cómo juegan.';
+    if (t === 0) m = J.baza.length ? 'Te toca: echa una de las cartas levantadas' : 'Sales tú: echa la carta que quieras';
+    else m = yo.entra ? `Juega ${quien}…` : `Has pasado: juega ${quien}…`;
   }
-  $('msj').innerHTML = m + (sub ? `<small>${sub}</small>` : '');
+  $('mensaje').innerHTML = m;
+  $('mensaje').classList.toggle('tuyo', ['decidir', 'cambio', 'jugar'].includes(J.fase) && t === 0 && !pausaBaza);
   $('botones').innerHTML = bot;
   $('botones').classList.toggle('oculto', !bot);
 }
 
 /* ---------- Final de mano ---------- */
-function abrirVelo(html) { $('veloIn').innerHTML = html; $('velo').classList.remove('oculto'); }
-function cerrarVelo() { $('velo').classList.add('oculto'); }
-$('velo').onclick = e => { if (e.target.closest('[data-a="seguir"]')) arrancarMano(); };
-
+function apuntarEstad(r) {
+  const e = Object.assign({ manos: 0, entradas: 0, platos: 0, julepes: 0, fichas: 0, mejorPlato: 0 }, LS.get(CLAVE_ESTAD, {}));
+  e.manos++;
+  if (J.jug[0].entra) e.entradas++;
+  if (r.ganador === 0) { e.platos++; e.mejorPlato = Math.max(e.mejorPlato, r.cobra || 0); }
+  if (r.julepes && r.julepes.includes(0)) e.julepes++;
+  e.fichas += J.jug[0].fichas - fichasAntes[0];
+  LS.set(CLAVE_ESTAD, e);
+}
 function verNadie() {
-  guardarPartida();
-  abrirVelo(`<h2>Nadie entra 🤷</h2><p style="text-align:center">Todos ponen otra ficha.<br>El plato sube a <b style="color:var(--oro);font-size:24px">${J.plato}</b>.</p>
-    <button class="si grande" data-a="seguir">Repartir otra vez</button>`);
+  guardarPartida(); enPartida = false;
+  decir(1 + Math.floor(Math.random() * (J.jug.length - 1)), 'nadie', 1);
+  ventana(`<h2>Nadie entra 🤷</h2><div class="sub" style="text-align:center">Todos ponen otra ficha.<br>El plato sube a <b style="color:var(--oro);font-size:26px">${J.plato}</b></div>`,
+    [{ t: '🂠 Repartir otra vez', f: arrancarMano }]);
 }
 function verResultado() {
-  guardarPartida();
-  const r = J.resultado, nom = i => i === 0 ? 'Tú' : J.jug[i].nombre;
+  guardarPartida(); enPartida = false;
+  const r = J.resultado, nom = i => i === 0 ? 'Tú' : esc(J.jug[i].nombre);
+  apuntarEstad(r);
   let tit, txt = '';
-  if (r.tipo === 'solo') { tit = r.ganador === 0 ? '¡Te llevas el plato! 🎉' : `${J.jug[r.ganador].nombre} se lleva el plato`; txt = `Solo ${r.ganador === 0 ? 'has entrado tú' : 'ha entrado ' + J.jug[r.ganador].nombre}: cobra ${r.cobra} sin jugar.`; }
-  else {
-    tit = r.ganador === null ? 'Empate: el plato se queda' : r.ganador === 0 ? `¡Ganas ${r.cobra}! 🎉` : `${J.jug[r.ganador].nombre} gana ${r.cobra}`;
-    txt = '<ul class="res">' + Object.entries(r.bazas).map(([i, b]) => `<li><span>${nom(+i)}</span><span>${b} baza${b == 1 ? '' : 's'}${r.julepes.includes(+i) ? ` · <span class="menos">julepe, paga ${r.paga}</span>` : ''}</span></li>`).join('') + '</ul>';
+  if (r.tipo === 'solo') {
+    tit = r.ganador === 0 ? '¡Te llevas el plato! 🎉' : `${nom(r.ganador)} se lleva el plato`;
+    txt = `<div class="sub">Solo ${r.ganador === 0 ? 'has entrado tú' : 'ha entrado ' + nom(r.ganador)}: cobra ${r.cobra} sin jugar.</div>`;
+    if (r.ganador === 0) sonar('chinchon'); else decir(r.ganador, 'solo', 1);
+  } else {
+    tit = r.ganador === null ? 'Empate: el plato se queda' : r.ganador === 0 ? `¡Ganas ${r.cobra} fichas! 🎉` : `${nom(r.ganador)} gana ${r.cobra}`;
+    txt = '<ul class="res">' + Object.entries(r.bazas).map(([i, b]) => `<li><span class="avatar peq">${avatarSVG(avatarDe(+i))}</span><span class="n">${nom(+i)}</span><span>${b} baza${b == 1 ? '' : 's'}${r.julepes.includes(+i) ? ` · <span class="menos">julepe: paga ${r.paga}</span>` : ''}</span></li>`).join('') + '</ul>';
+    if (r.ganador === 0) sonar('chinchon');
+    else if (r.julepes.includes(0)) { sonar('raya'); const otro = r.ganador ?? 1; if (otro !== 0) decir(otro, 'tuJulepe', 1); }
+    else if (r.ganador !== null) decir(r.ganador, 'plato', 1);
+    const jb = r.julepes.find(i => i !== 0); if (jb !== undefined && r.ganador === 0) setTimeout(() => decir(jb, 'julepe', 2), 900);
   }
-  const fichas = '<ul class="res">' + J.jug.map((p, i) => { const d = p.fichas - fichasAntes[i]; return `<li><span>${nom(i)}</span><span>🪙 ${p.fichas} <span class="${d > 0 ? 'mas' : d < 0 ? 'menos' : ''}">${d > 0 ? '+' : ''}${d}</span></span></li>`; }).join('') + '</ul>';
-  abrirVelo(`<h2>${tit}</h2>${txt}<p style="margin:12px 0 4px;font-weight:700">Fichas (en el plato quedan ${J.plato})</p>${fichas}
-    <button class="si grande" data-a="seguir">Siguiente mano</button>`);
+  const fichas = '<ul class="res">' + J.jug.map((p, i) => { const d = p.fichas - fichasAntes[i]; return `<li><span class="avatar peq">${avatarSVG(avatarDe(i))}</span><span class="n">${nom(i)}</span><span>🪙 ${p.fichas} <span class="${d > 0 ? 'mas' : d < 0 ? 'menos' : ''}">${d > 0 ? '+' : ''}${d}</span></span></li>`; }).join('') + '</ul>';
+  setTimeout(() => ventana(`<h2>${tit}</h2>${txt}<div class="sub" style="text-align:left;margin-top:10px">Fichas · en el plato quedan <b>${J.plato}</b></div>${fichas}`,
+    [{ t: '🂠 Siguiente mano', f: arrancarMano }, { t: 'Salir al inicio', clase: 'no', f: () => ir('inicio') }]), 500 * VEL());
 }
 
-pintarInicio();
+ir('inicio');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });

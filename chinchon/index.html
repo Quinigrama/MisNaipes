@@ -1,134 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#174a2e">
-<title>Chinchón · MisNaipes</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Chinchón">
-<link rel="stylesheet" href="../comun/estilo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chinchón → Mi Chinchorro</title>
+<meta name="theme-color" content="#123d25">
+<script>
+// El chinchón vive en su propia app, Mi Chinchorro. Esta dirección se queda para que sigan
+// funcionando los enlaces antiguos (también las invitaciones a mesas: ?mesa=XXXX).
+location.replace('../../MiChinchorro/' + location.search + location.hash);
+</script>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#123d25;color:#fff;font:20px system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}a{color:#f3c44f}</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="p-oros" viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#f1b800" stroke="#9a6b00" stroke-width="5"/><circle cx="50" cy="50" r="27" fill="#ffd54a" stroke="#9a6b00" stroke-width="4"/><circle cx="50" cy="50" r="9" fill="#9a6b00"/></symbol>
-    <symbol id="p-copas" viewBox="0 0 100 100"><path d="M16 12H84Q86 58 50 64Q14 58 16 12Z" fill="#d93a32" stroke="#8e1c16" stroke-width="4"/><rect x="18" y="12" width="64" height="9" fill="#f1b800"/><rect x="44" y="62" width="12" height="18" fill="#f1b800" stroke="#8e1c16" stroke-width="3"/><ellipse cx="50" cy="86" rx="26" ry="9" fill="#d93a32" stroke="#8e1c16" stroke-width="4"/></symbol>
-    <symbol id="p-espadas" viewBox="0 0 100 100"><path d="M50 2L59 14V64H41V14Z" fill="#9cc3f0" stroke="#1e4f9a" stroke-width="4"/><rect x="20" y="62" width="60" height="10" rx="5" fill="#1e4f9a"/><rect x="44" y="72" width="12" height="17" fill="#f1b800" stroke="#1e4f9a" stroke-width="3"/><circle cx="50" cy="93" r="6" fill="#1e4f9a"/></symbol>
-    <symbol id="p-bastos" viewBox="0 0 100 100"><path d="M40 95Q35 52 31 16Q50 -2 69 16Q65 52 60 95Z" fill="#6aa84f" stroke="#255c22" stroke-width="4"/><circle cx="41" cy="38" r="6" fill="#255c22"/><circle cx="60" cy="54" r="6" fill="#255c22"/><circle cx="45" cy="72" r="5" fill="#255c22"/><path d="M38 18Q50 10 62 18" stroke="#c9e8b5" stroke-width="4" fill="none"/></symbol>
-  </defs>
-</svg>
-
-<!-- ============ INICIO ============ -->
-<section id="inicio">
-  <button id="bInstalar" class="instalar oculto" aria-label="Instalar la app" title="Instalar">📲</button>
-  <div class="abanico" id="abanico"></div>
-  <h1>Mi <span>Chinchorro</span></h1>
-  <div class="quiensoy"><span class="avatar" id="miAvInicio"></span></div>
-  <div class="monedero">Monedero: <b id="saldo">10,00 €</b><div class="pie" id="estad"></div></div>
-  <button class="grande oculto" id="bVolverMesa" style="background:#7bd389;color:#073b12;box-shadow:0 5px 0 #3f9450">🌍 Volver a la mesa</button>
-  <button class="grande oculto" id="bContinuar">▶ Seguir la partida</button>
-  <button class="grande" id="bJugar">🃏 Partida nueva</button>
-  <button class="secund" id="bAjustes">⚙️ Ajustes</button>
-  <button class="secund" id="bRadioIni">📻 Música</button>
-  <div id="nubeCaja" class="oculto">
-    <button class="grande" id="bOnline" style="background:#7bd389;color:#073b12;box-shadow:0 5px 0 #3f9450">🌍 Jugar online</button>
-    <button class="secund" id="bRecords">🏆 Récords</button>
-    <button class="secund" id="bEntrar">☁️ Entrar con Google <small style="display:block;font-weight:500;opacity:.8">para ver los récords de todos</small></button>
-    <div class="pie" id="nubeQuien"></div>
-  </div>
-  <button class="secund" id="bEstad">📊 Mis estadísticas</button>
-  <button class="secund" id="bReglas">📖 Cómo se juega</button>
-  <div class="pie">El dinero es de mentira 😉</div>
-</section>
-
-<!-- ============ AJUSTES ============ -->
-<section id="ajustes" class="oculto">
-  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>Ajustes</h2></div>
-  <div id="notaPartida" class="nota oculto" style="margin-bottom:10px">Hay una partida empezada: los cambios valen para la próxima partida.</div>
-  <div id="opciones"></div>
-  <button class="secund" id="bReset" style="margin:16px auto">↺ Volver a los ajustes de siempre</button>
-  <button class="secund" id="bSaldo" style="margin:0 auto 20px">💶 Poner el monedero a 10 €</button>
-</section>
-
-<!-- ============ ONLINE ============ -->
-<section id="online" class="oculto">
-  <div class="barra"><button class="volver" id="bVolverOnline">← Volver</button><h2>🌍 Jugar online</h2></div>
-  <div id="onlineCuerpo"></div>
-</section>
-
-<!-- ============ RÉCORDS ============ -->
-<section id="records" class="oculto">
-  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>🏆 Récords</h2></div>
-  <div class="seg" id="recTabs" style="margin-bottom:10px"></div>
-  <div id="recLista"></div>
-</section>
-
-<!-- ============ ESTADÍSTICAS ============ -->
-<section id="estad" class="oculto">
-  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>Mis estadísticas</h2></div>
-  <div id="estadDatos"></div>
-  <button class="secund" id="bBorrarEstad" style="margin:16px auto 24px">🗑️ Empezar de cero</button>
-</section>
-
-<!-- ============ REGLAS ============ -->
-<section id="reglas" class="oculto">
-  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>Cómo se juega</h2></div>
-  <div class="grupo reglas">
-    <ul>
-      <li>Cada uno tiene <b>7 cartas</b>. En tu turno <b>coges una</b> (del mazo o la de arriba del montón) y <b>tiras una</b>.</li>
-      <li>Hay que <b>ligar</b> las cartas: <b>tres o cuatro iguales</b> (tres sietes) o <b>escalera</b> de tres o más del mismo palo (4, 5 y 6 de copas).</li>
-      <li>Cuando casi todo está ligado puedes <b>cerrar</b>: <b>toca dos veces</b> la carta que quieres tirar, se pone <b>boca abajo</b>, y arrástrala al montón. Si te arrepientes, devuélvela a la mano y se da la vuelta.</li>
-      <li>Las cartas que no estén ligadas <b>suman puntos</b>. Quien pasa de 100 <b>se apunta una raya</b> (0,20 €) y se <b>reengancha</b> con los puntos de quien más tiene.</li>
-      <li>Si cierras con todo ligado te <b>quitas 10 puntos</b>. Y si haces <b>chinchón</b> (siete seguidas del mismo palo) <b>ganas la partida</b>.</li>
-      <li>La partida acaba cuando solo queda <b>una persona por debajo de 100</b>: gana y se lleva todas las rayas 💰.</li>
-    </ul>
-    <p>💡 Las cartas ligadas llevan una <b>raya de color</b> debajo. Para <b>tirar</b> una carta, arrástrala con el dedo hasta el montón y suéltala.</p>
-    <p>👆 Para <b>colocar tus cartas a tu gusto</b>, arrástralas con el dedo. El botón <b>🔀</b> las coloca de golpe por jugadas, por palos o por números.</p>
-  </div>
-</section>
-
-<!-- ============ JUEGO ============ -->
-<section id="juego" class="oculto">
-  <div class="cab"><button class="volver" id="bSalir">☰ Salir</button><div class="info" id="infoMano">Mano 1</div><button class="radioBtn" id="bRadio" aria-label="Radio">📻</button><div class="bote" id="bote">💰 0,00 €</div></div>
-  <div class="rivales" id="rivales"></div>
-  <div class="mesa">
-    <div class="monton" id="mMazo"><div class="carta dorso"></div><span id="nMazo">Mazo</span></div>
-    <div class="monton" id="mDesc"><div class="vacio"></div><span>Montón</span></div>
-  </div>
-  <div class="mensaje" id="mensaje">…</div>
-  <div class="yo"><div class="quien"><b id="yoNom">Tú</b> <span id="yoPts"></span></div><span class="sueltasinfo" id="sueltas"></span><button class="mini" id="bOrdenar" aria-label="Ordenar">🔀</button><button class="mini" id="bPista" aria-label="Pista">💡</button></div>
-  <div class="mano" id="mano"></div>
-
-</section>
-
-<div class="velo oculto" id="velo"><div class="ventana" id="ventana"></div></div>
-<div class="aviso oculto" id="aviso"></div>
-
-<!-- Motor del chinchón (también lo usan las simulaciones: herramientas/motor-node.js) -->
-<script src="reglas.js"></script>
-<script src="bots.js"></script>
-<script src="hilo.js"></script>
-<!-- Interfaz, en el mismo orden que antes del troceo: comun/ = sirve para otros juegos, chinchon/ = propio del chinchón -->
-<script src="../comun/interfaz.js"></script>
-<script src="ajustes.js"></script>
-<script src="../comun/avatares.js"></script>
-<script src="../comun/animaciones.js"></script>
-<script src="../comun/comentarios.js"></script>
-<script src="../comun/sonido.js"></script>
-<script src="../comun/estadisticas.js"></script>
-<script src="partida.js"></script>
-<script src="../comun/ias.js"></script>
-<script src="mesa.js"></script>
-<script src="reloj.js"></script>
-<script src="../comun/mesas-online.js"></script>
-<script src="../comun/radio.js"></script>
-<script src="../comun/mis-mesas.js"></script>
-<script src="../comun/nube-ui.js"></script>
-<script type="module" src="../comun/nube.js"></script>
+<p>El chinchón está ahora en su propia app:<br><a href="../../MiChinchorro/">abrir Mi Chinchorro 🃏</a></p>
 </body>
 </html>

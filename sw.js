@@ -1,8 +1,8 @@
 // MisNaipes (menú): guarda el menú para abrirlo sin internet.
-// Cada juego tiene su propio service worker en su carpeta (chinchon/sw.js…), que se ocupa de sus archivos.
+// Cada juego tiene su propio service worker en su carpeta (julepe/sw.js…), que se ocupa de sus archivos.
 // Ojo: las cachés son comunes a todo quinigrama.github.io: este solo crea y borra las suyas (PREFIJO).
 const PREFIJO = 'misnaipes-menu-';
-const CACHE = PREFIJO + 'v2';
+const CACHE = PREFIJO + 'v3';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'comun/estilo.css'];
 const RAIZ = new URL('./', self.location).pathname;   // /MisNaipes/
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });

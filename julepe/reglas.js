@@ -49,7 +49,7 @@ function repartirJ() {
   if (J.plato === 0) for (const p of J.jug) { p.fichas -= J.puesta; J.plato += J.puesta; }
   J.manoN++;
   J.mazo = barajar(barajaJ());
-  J.jug.forEach(p => { p.mano = []; p.decision = null; p.entra = false; p.bazas = 0; p.cambio = null; });
+  J.jug.forEach(p => { p.mano = []; p.decision = null; p.entra = false; p.bazas = 0; p.cambio = null; p.sin = []; p.descarte = []; });
   for (let v = 0; v < 5; v++) for (let k = 1; k <= n; k++) J.jug[(J.dealer + k) % n].mano.push(J.mazo.pop());
   J.muestra = J.mazo.pop();
   J.triunfo = J.muestra.s;
@@ -102,7 +102,7 @@ function cambiarJ(i, ids, tomarMuestra) {
   ids = ids.slice(0, J.mazo.length + (coger ? 1 : 0));
   const fuera = p.mano.filter(c => ids.includes(c.id));
   p.mano = p.mano.filter(c => !ids.includes(c.id));
-  J.descartes.push(...fuera);
+  J.descartes.push(...fuera); p.descarte = fuera;
   let nuevas = 0;
   if (coger) { p.mano.push(J.muestra); J.muestraCogida = true; nuevas = 1; }
   for (let k = nuevas; k < fuera.length && J.mazo.length; k++) p.mano.push(J.mazo.pop());
@@ -145,6 +145,13 @@ function jugarCartaJ(i, id) {
   if (J.fase !== 'jugar' || J.turno !== i) return null;
   const c = J.jug[i].mano.find(x => x.id === id);
   if (!c || !legalesJ(i).some(x => x.id === id)) return null;
+  // lo que se deduce para quien mira la mesa: si no asiste, no tiene de ese palo; si además no falla pudiendo, tampoco triunfos
+  if (J.baza.length) {
+    const palo = J.baza[0].c.s, sin = J.jug[i].sin || (J.jug[i].sin = []);
+    if (c.s !== palo && !sin.includes(palo)) sin.push(palo);
+    const ganaTr = J.baza[gananteBaza(J.baza, J.triunfo)].c.s === J.triunfo;
+    if (c.s !== palo && c.s !== J.triunfo && !ganaTr && !sin.includes(J.triunfo)) sin.push(J.triunfo);
+  }
   J.jug[i].mano = J.jug[i].mano.filter(x => x.id !== id);
   J.baza.push({ i, c }); J.vistas.push(c);
   const ent = entrantes();

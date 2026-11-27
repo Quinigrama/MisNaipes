@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id);
 const LETRA_J = 'oceb';
 const imgCarta = c => `../naipes/${String(c.r).padStart(2, '0')}${LETRA_J[c.s]}.jpg`;
 const NOMBRES_BOT = ['Carmen', 'Paco', 'Lola', 'Manolo', 'Pepa'];
+const NIVELES = ['🟢 Fácil', '🟡 Normal', '🔴 Difícil', '🧠 Experta'], EMO_NIV = ['🟢', '🟡', '🔴', '🧠'];
 const CLAVE_PREF = 'mn-julepe-pref', CLAVE_PARTIDA = 'mn-julepe-partida';
 const leer = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
@@ -22,7 +23,7 @@ let ultimaFase = null;
 /* ---------- Inicio ---------- */
 function pintarInicio() {
   $('optN').innerHTML = [3, 4, 5, 6].map(n => `<button data-n="${n}" class="${PREF.n === n ? 'sel' : ''}">${n}</button>`).join('');
-  $('optNivel').innerHTML = [[0, 'Fáciles'], [1, 'Normales']].map(([v, t]) => `<button data-nv="${v}" class="${PREF.nivel === v ? 'sel' : ''}">${t}</button>`).join('');
+  $('optNivel').innerHTML = NIVELES.map((t, v) => [v, t]).map(([v, t]) => `<button data-nv="${v}" class="${PREF.nivel === v ? 'sel' : ''}">${t}</button>`).join('');
   $('nombre').value = PREF.nombre;
   const p = leer(CLAVE_PARTIDA);
   $('bSeguir').classList.toggle('oculto', !p);
@@ -153,7 +154,7 @@ function pintar() {
     const p = J.jug[i], c = cartaEnMesa(i);
     const fuera = (J.fase === 'cambio' || J.fase === 'jugar') && !p.entra;
     h += `<div class="rival ${enJuego && turno === i && !pausaBaza ? 'turno' : ''} ${fuera ? 'fuera' : ''}">
-      <div class="rnom">${p.nombre}</div><div class="rfi">🪙 ${p.fichas}</div>${etiquetas(i)}
+      <div class="rnom">${EMO_NIV[p.nivel] || ''} ${p.nombre}</div><div class="rfi">🪙 ${p.fichas}</div>${etiquetas(i)}
       <div class="rcarta">${c ? `<img src="${imgCarta(c.c)}" alt="" class="${gana === i ? 'ganabaza' : ''}">` : ''}</div></div>`;
   }
   $('rivales').innerHTML = h;

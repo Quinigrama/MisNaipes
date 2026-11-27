@@ -1,7 +1,7 @@
 // Julepe (MisNaipes): guarda sus archivos para jugar sin internet.
 // Las cachés son comunes a todo quinigrama.github.io: este solo crea y borra las suyas (PREFIJO).
 const PREFIJO = 'misnaipes-julepe-';
-const CACHE = PREFIJO + 'v1';
+const CACHE = PREFIJO + 'v2';
 const BASE = ['./', 'index.html', 'mesa.js', 'reglas.js', 'bots.js', 'manifest.webmanifest', '../icon-192.png', '../icon-512.png'];
 const NAIPES = [];
 for (const r of [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]) for (const l of 'oceb') NAIPES.push(`../naipes/${String(r).padStart(2, '0')}${l}.jpg`);

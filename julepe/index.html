@@ -26,6 +26,7 @@ button:disabled{opacity:.4}
 .caja h2{margin:0 0 10px;font-size:21px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
 .fila button{flex:1 1 0;min-width:56px}
+#optNivel button{flex:1 1 calc(50% - 8px)}
 .fila button.sel{background:var(--oro);color:#3b2a00}
 .caja input{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:0;margin:6px 0 12px}
 .grande{display:block;width:100%;padding:16px;font-size:23px;margin-top:10px}
@@ -81,7 +82,7 @@ button:disabled{opacity:.4}
   <div class="caja">
     <h2>¿Cuántos jugáis?</h2>
     <div class="fila" id="optN"></div>
-    <h2>Rivales</h2>
+    <h2>Nivel de los rivales</h2>
     <div class="fila" id="optNivel"></div>
     <h2>Tu nombre</h2>
     <input id="nombre" maxlength="14" autocomplete="off">

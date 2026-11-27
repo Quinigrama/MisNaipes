@@ -1,4 +1,7 @@
 // MisNaipes · Julepe — rivales. Nivel 0 (Fácil): casi al azar. Nivel 1 (Normal): cuenta lo que vale su mano y juega con cabeza.
+// Nivel 3 (Experta): decide si entra, qué cambia y cada carta imaginando muchas veces las cartas que no ve
+//   (respetando los palos que se sabe que a alguien le faltan) y jugando la mano entera (Monte Carlo).
+// Nivel 2 (Difícil): la mitad de las manos como la Experta y la otra mitad como la Normal.
 
 // Bazas que se esperan de una carta (aproximado): los triunfos altos casi seguro; el as de otro palo, a veces.
 function valorBaza(c, triunfo, mano) {
@@ -13,7 +16,8 @@ function bazasEsperadas(mano, triunfo) { return mano.reduce((a, c) => a + valorB
 
 // ¿Entra? Cuenta también lo que mejorará con el cambio y cuántos han entrado ya
 function botDecide(i) {
-  const p = J.jug[i], nivel = p.nivel ?? 1, mano = p.mano;
+  const p = J.jug[i], nivel = nivelDe(i), mano = p.mano;
+  if (MCN[nivel] && MCN[nivel].d) return mcDecide(i, MCN[nivel].d);
   if (nivel === 0) return bazasEsperadas(mano, J.triunfo) > 1.1 ? JR() < 0.75 : JR() < 0.25;
   let e = bazasEsperadas(mano, J.triunfo);
   if (i === J.dealer && J.muestra) e += Math.max(0, valorBaza(J.muestra, J.triunfo, mano) - Math.min(...mano.map(c => valorBaza(c, J.triunfo, mano))));
@@ -29,6 +33,8 @@ function botDecide(i) {
 // Cambio: se queda con lo que puede ganar y cambia el resto
 function botCambia(i) {
   const p = J.jug[i], tr = J.triunfo, mano = p.mano;
+  const nv = nivelDe(i);
+  if (MCN[nv]) return mcCambia(i, MCN[nv].c);
   if ((p.nivel ?? 1) === 0) { const ids = mano.filter(c => c.s !== tr && fuerzaJ(c) < 8).map(c => c.id); return { ids, muestra: i === J.dealer && ids.length > 0 && J.muestra.s === tr }; }
   const v = c => valorBaza(c, tr, mano);
   const malas = mano.filter(c => v(c) < 0.3).sort((a, b) => v(a) - v(b));
@@ -43,6 +49,8 @@ function botCambia(i) {
 // Jugar una carta
 function botJuega(i) {
   const p = J.jug[i], L = legalesJ(i), tr = J.triunfo;
+  const nv = nivelDe(i);
+  if (MCN[nv] && L.length > 1) return mcJuega(i, MCN[nv].j);
   if ((p.nivel ?? 1) === 0) return L[Math.floor(JR() * L.length)];
   const bajo = cs => cs.slice().sort((a, b) => (a.s === tr) - (b.s === tr) || fuerzaJ(a) - fuerzaJ(b))[0];   // la que menos duele soltar
   const ent = entrantes();
@@ -77,6 +85,81 @@ function cartaSalio(s, f) {
 function esLaMasAlta(c, mano) {
   for (let f = fuerzaJ(c) + 1; f <= 10; f++) if (!cartaSalio(c.s, f) && !mano.some(x => x.s === c.s && fuerzaJ(x) === f)) return false;
   return true;
+}
+
+// muestras de Monte Carlo por nivel: d = decidir si entra, c = cambio, j = cada carta (0 = como la Normal)
+var MCN = { 3: { d: 160, c: 50, j: 60 } };
+// La Difícil piensa como la Experta en la mitad de las manos (alternando) y como la Normal en las otras.
+// (Probado: pensar con pocas muestras en todas las manos juega PEOR que la Normal; alternar queda justo entre las dos.)
+function nivelDe(i) { const n = J.jug[i].nivel ?? 1; return n === 2 ? (J.manoN % 2 ? 3 : 1) : n; }
+
+/* ---------- Difícil y Experta: imaginar lo que no se ve y jugar la mano muchas veces ---------- */
+// Copia de la partida tal como la ve la jugadora yo: sus cartas y lo que hay en la mesa son de verdad;
+// las manos ajenas, el mazo y los descartes ajenos se reparten al azar, respetando los palos que se sabe que no tienen.
+function imaginar(yo) {
+  const hist = J.historial; J.historial = [];          // el historial no hace falta y crece en cada mano
+  let C; try { C = structuredClone(J); } finally { J.historial = hist; }
+  const me = C.jug[yo];
+  const fija = (C.muestraCogida && C.dealer !== yo && C.jug[C.dealer].mano.some(c => c.id === C.muestra.id)) ? C.muestra.id : null;
+  const conocidas = new Set([...me.mano, ...C.vistas, ...me.descarte, C.muestra].map(c => c.id));
+  const pool = barajaJ().filter(c => !conocidas.has(c.id));
+  for (let k = pool.length - 1; k > 0; k--) { const r = Math.floor(JR() * (k + 1)); [pool[k], pool[r]] = [pool[r], pool[k]]; }
+  const otros = C.jug.map((q, k) => k).filter(k => k !== yo).sort((a, b) => C.jug[b].sin.length - C.jug[a].sin.length);
+  for (const k of otros) {
+    const q = C.jug[k], objetivo = q.mano.length, nueva = [];
+    if (k === C.dealer && fija !== null) nueva.push(q.mano.find(c => c.id === fija));
+    for (let t = 0; t < 2; t++)                       // primero respetando los palos que se sabe que le faltan
+      for (let x = 0; x < pool.length && nueva.length < objetivo; x++)
+        if (t === 1 || !q.sin.includes(pool[x].s)) nueva.push(pool.splice(x--, 1)[0]);
+    q.mano = nueva;
+  }
+  C.mazo = pool.splice(0, C.mazo.length);
+  for (const q of C.jug) q.nivel = 1;                 // en la imaginación todas juegan como Normal
+  return C;
+}
+// juega lo que queda de mano (con la copia puesta como partida) y dice cuánto vale para yo
+function terminar(C, yo) {
+  const real = J; J = C;
+  try {
+    let g = 0;                                         // salvavidas: nunca más de 100 pasos
+    while (J.fase === 'decidir' && g++ < 100) decidirJ(J.turno, botDecide(J.turno));
+    while (J.fase === 'cambio' && g++ < 100) { const r = botCambia(J.turno); cambiarJ(J.turno, r.ids, r.muestra); }
+    while (J.fase === 'jugar' && g++ < 100) jugarCartaJ(J.turno, botJuega(J.turno).id);
+    if (g >= 100 && typeof DEPURA !== 'undefined') DEPURA(J);
+    return J.jug[yo].fichas + J.plato / J.jug.length;   // lo que queda en el plato se reparte en el futuro
+  } finally { J = real; }
+}
+function conCopia(C, f) { const real = J; J = C; try { return f(); } finally { J = real; } }
+
+function mcDecide(i, K) {
+  let entra = 0, pasa = 0;
+  for (let k = 0; k < K; k++) {
+    const A = imaginar(i), B = structuredClone(A);
+    conCopia(A, () => decidirJ(i, true)); conCopia(B, () => decidirJ(i, false));
+    entra += terminar(A, i); pasa += terminar(B, i);
+  }
+  return entra > pasa;
+}
+function mcCambia(i, K) {
+  const p = J.jug[i], tr = J.triunfo, v = c => valorBaza(c, tr, p.mano);
+  const orden = p.mano.slice().sort((a, b) => v(a) - v(b));
+  const cand = [];
+  for (let n = 0; n <= Math.min(5, J.mazo.length); n++) cand.push({ ids: orden.slice(0, n).map(c => c.id), muestra: false });
+  if (i === J.dealer && !J.muestraCogida) for (let n = 1; n <= Math.min(5, J.mazo.length + 1); n++) cand.push({ ids: orden.slice(0, n).map(c => c.id), muestra: true });
+  const suma = cand.map(() => 0);
+  for (let k = 0; k < K; k++) {
+    const base = imaginar(i);
+    cand.forEach((c, x) => { const C = structuredClone(base); conCopia(C, () => cambiarJ(i, c.ids, c.muestra)); suma[x] += terminar(C, i); });
+  }
+  return cand[suma.indexOf(Math.max(...suma))];
+}
+function mcJuega(i, K) {
+  const L = legalesJ(i), suma = L.map(() => 0);
+  for (let k = 0; k < K; k++) {
+    const base = imaginar(i);
+    L.forEach((c, x) => { const C = structuredClone(base); conCopia(C, () => jugarCartaJ(i, c.id)); suma[x] += terminar(C, i); });
+  }
+  return L[suma.indexOf(Math.max(...suma))];
 }
 
 if (typeof module !== 'undefined') module.exports = { botDecide, botCambia, botJuega, bazasEsperadas };

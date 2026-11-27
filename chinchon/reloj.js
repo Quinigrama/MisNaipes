@@ -15,9 +15,9 @@ function relojCaja() {
     el = document.createElement('div');
     el.id = 'relojPartida';
     el.style.cssText = 'position:fixed;z-index:15;' +   // por debajo de las ventanas (velo: 20) y avisos (30)
-      'background:#1b1b1b;color:#fff;border-radius:14px;padding:5px 8px 7px;font-weight:800;font-size:22px;line-height:1.15;border:2px solid #f3c44f;' +
+      'background:#1b1b1b;color:#fff;border-radius:14px;padding:5px 6px 7px;font-weight:800;font-size:20px;line-height:1.15;border:2px solid #f3c44f;' +
       'box-sizing:border-box;text-align:center;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4);display:none';
-    el.innerHTML = '<div id="relojIco" style="font-size:20px">⏱️</div><div id="relojNum" style="font-variant-numeric:tabular-nums">5</div><div style="height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:4px">' +
+    el.innerHTML = '<div id="relojIco" style="font-size:.9em">⏱️</div><div id="relojNum" style="font-variant-numeric:tabular-nums">5</div><div style="height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:4px">' +
       '<div id="relojBarra" style="height:100%;width:100%;background:#4caf50;border-radius:3px"></div></div>';
     document.body.appendChild(el);
   }
@@ -35,11 +35,12 @@ function relojColocar() {
   const rc = carta ? carta.getBoundingClientRect() : null;
   const r = rm && rm.width ? { right: rm.right, top: rm.top, width: rm.width, height: rc && rc.height ? rc.height : rm.height * 0.85 } : null;
   const hueco = r ? window.innerWidth - r.right : 0;
-  if (r && r.width && hueco >= 66) {
-    const w = Math.min(96, hueco - 12);
+  const SEP = 16, BORDE = 6;                               // aire con el montón y con el borde de la pantalla
+  if (r && r.width && hueco - SEP - BORDE >= 54) {
+    const w = Math.min(84, hueco - SEP - BORDE);
     caja.style.width = w + 'px';
-    caja.style.fontSize = w < 80 ? '18px' : '22px';      // en pantallas estrechas, algo más pequeño
-    caja.style.left = (r.right + (hueco - w) / 2) + 'px';
+    caja.style.fontSize = w >= 76 ? '20px' : w >= 64 ? '18px' : '16px';   // en pantallas estrechas, más pequeño
+    caja.style.left = (r.right + SEP + (hueco - SEP - BORDE - w) / 2) + 'px';
     caja.style.top = (r.top + r.height / 2 - caja.offsetHeight / 2) + 'px';
     return;
   }

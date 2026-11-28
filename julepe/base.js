@@ -80,7 +80,7 @@ function pintarInicio() {
   $('miAvInicio').innerHTML = PREF.perfilHecho ? avatarSVG(miAvatar()) : '';
   const p = LS.get('mn-julepe-partida', null);
   $('fichasIni').textContent = p ? p.fichas[0] : JP.fichas;
-  const e = LS.get('mn-julepe-estad', null);
+  const e = typeof estCuentaJ === 'function' ? estCuentaJ() : LS.get('mn-julepe-estad', null);
   $('estadIni').textContent = e && e.manos ? `Manos: ${e.manos} · Platos ganados: ${e.platos} · Julepes: ${e.julepes}` : '';
   const rm = JP.reloj;
   $('rapidaIni').textContent = rm ? `⏱️ Partida rápida: ${rm === 'ajedrez' ? '♟️ ajedrez' : rm + ' s por turno'}` : '';

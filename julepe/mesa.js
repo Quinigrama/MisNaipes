@@ -298,17 +298,10 @@ function pintarMensaje() {
 }
 
 /* ---------- Final de mano ---------- */
-function apuntarEstad(r) {
-  const e = Object.assign({ manos: 0, entradas: 0, platos: 0, julepes: 0, fichas: 0, mejorPlato: 0 }, LS.get(CLAVE_ESTAD, {}));
-  e.manos++;
-  if (J.jug[0].entra) e.entradas++;
-  if (r.ganador === 0) { e.platos++; e.mejorPlato = Math.max(e.mejorPlato, r.cobra || 0); }
-  if (r.julepes && r.julepes.includes(0)) e.julepes++;
-  e.fichas += J.jug[0].fichas - fichasAntes[0];
-  LS.set(CLAVE_ESTAD, e);
-}
+// las estadísticas se apuntan en estad.js
+const apuntarEstad = r => anotarManoJ(r, fichasAntes);
 function verNadie() {
-  relojParar(false); guardarPartida(); enPartida = false;
+  relojParar(false); guardarPartida(); enPartida = false; anotarNadieJ();
   decir(1 + Math.floor(Math.random() * (J.jug.length - 1)), 'nadie', 1);
   ventana(`<h2>Nadie entra 🤷</h2><div class="sub" style="text-align:center">Todos ponen otra ficha.<br>El plato sube a <b style="color:var(--oro);font-size:26px">${J.plato}</b></div>`,
     [{ t: '🂠 Repartir otra vez', f: arrancarMano }]);

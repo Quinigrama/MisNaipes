@@ -55,6 +55,7 @@
 .res li .n{flex:1}
 .mas{color:#9be7a0;font-weight:800}.menos{color:#ff9a9a;font-weight:800}
 .fichasIni{background:var(--panel);padding:10px 20px;border-radius:16px;font-size:20px}
+#nubeQuien:empty{display:none}
 .fichasIni b{color:var(--oro);font-size:26px}
 @media (max-height:700px){.jmesa{min-height:104px}.jjugada .carta{width:min(12vw,54px)}#juego .mano{--cw:min(16vw,80px)}}
 </style>
@@ -78,6 +79,12 @@
   <div class="fichasIni">Tus fichas: <b id="fichasIni">20</b><div class="pie" id="estadIni"></div><div class="pie" id="rapidaIni"></div></div>
   <button class="grande oculto" id="bContinuar">▶ Seguir la partida</button>
   <button class="grande" id="bJugar">🂠 Partida nueva</button>
+  <div id="nubeCaja" class="oculto" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:inherit">
+    <button class="secund" id="bRecords">🏆 Récords</button>
+    <button class="secund" id="bEntrar">☁️ Entrar con Google <small style="display:block;font-weight:500;opacity:.8">para ver los récords de todos</small></button>
+    <div class="pie" id="nubeQuien"></div>
+  </div>
+  <button class="secund" id="bEstad">📊 Mis estadísticas</button>
   <button class="secund" id="bAjustes">⚙️ Ajustes</button>
   <button class="secund" id="bRadioIni">📻 Música</button>
   <button class="secund" id="bReglas">📖 Cómo se juega</button>
@@ -91,6 +98,20 @@
   <div id="notaPartida" class="nota oculto" style="margin-bottom:10px">Hay una partida empezada: el número de jugadores y los rivales cambian en la próxima partida nueva.</div>
   <div id="opciones"></div>
   <button class="secund" id="bReset" style="margin:16px auto 24px">↺ Volver a los ajustes de siempre</button>
+</section>
+
+<!-- ============ RÉCORDS ============ -->
+<section id="records" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>🏆 Récords del julepe</h2></div>
+  <div class="seg" id="recTabs" style="margin-bottom:10px"></div>
+  <div id="recLista"></div>
+</section>
+
+<!-- ============ ESTADÍSTICAS ============ -->
+<section id="estad" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>Mis estadísticas</h2></div>
+  <div id="estadDatos"></div>
+  <button class="secund" id="bBorrarEstad" style="margin:16px auto 24px">🗑️ Empezar de cero</button>
 </section>
 
 <!-- ============ REGLAS ============ -->
@@ -136,6 +157,8 @@
 <script src="../comun/avatares.js"></script>
 <script src="../comun/sonido.js"></script>
 <script src="ajustes.js"></script>
+<script src="estad.js"></script>
+<script src="nube.js"></script>
 <script src="mesa.js"></script>
 <script src="reloj.js"></script>
 <script src="../comun/radio.js"></script>

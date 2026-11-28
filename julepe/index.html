@@ -84,6 +84,7 @@
     <button class="secund" id="bEntrar">☁️ Entrar con Google <small style="display:block;font-weight:500;opacity:.8">para ver los récords de todos</small></button>
     <div class="pie" id="nubeQuien"></div>
   </div>
+  <button class="secund oculto" id="bOnline">🌍 Jugar online</button>
   <button class="secund" id="bEstad">📊 Mis estadísticas</button>
   <button class="secund" id="bAjustes">⚙️ Ajustes</button>
   <button class="secund" id="bRadioIni">📻 Música</button>
@@ -98,6 +99,12 @@
   <div id="notaPartida" class="nota oculto" style="margin-bottom:10px">Hay una partida empezada: el número de jugadores y los rivales cambian en la próxima partida nueva.</div>
   <div id="opciones"></div>
   <button class="secund" id="bReset" style="margin:16px auto 24px">↺ Volver a los ajustes de siempre</button>
+</section>
+
+<!-- ============ ONLINE ============ -->
+<section id="online" class="oculto">
+  <div class="barra"><button class="volver" id="bVolverOnline">← Volver</button><h2>🌍 Jugar online</h2></div>
+  <div id="onlineCuerpo"></div>
 </section>
 
 <!-- ============ RÉCORDS ============ -->
@@ -159,6 +166,7 @@
 <script src="ajustes.js"></script>
 <script src="estad.js"></script>
 <script src="nube.js"></script>
+<script src="online.js"></script>
 <script src="mesa.js"></script>
 <script src="reloj.js"></script>
 <script src="../comun/radio.js"></script>

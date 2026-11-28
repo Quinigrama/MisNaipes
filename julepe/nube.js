@@ -53,6 +53,36 @@
     const s = await f.fs.getDocs(f.fs.query(f.fs.collection(f.db, 'jugadores'), f.fs.limit(300)));
     return s.docs.map(x => Object.assign({ id: x.id }, x.data()));
   }
-  window.Nube = { cargar, entrar, salir, subir, records, get usuario() { return usuario; } };
+  // Mesas online por Firestore (igual que en Mi Chinchorro; el julepe se distingue por reglas.juego = 'julepe')
+  const red = {
+    async crear(c, d) { const f = fb, r = f.fs.doc(f.db, 'mesas', c); const s = await f.fs.getDoc(r); if (s.exists()) throw new Error('existe'); await f.fs.setDoc(r, d); },
+    async leer(c) { const s = await fb.fs.getDoc(fb.fs.doc(fb.db, 'mesas', c)); return s.exists() ? s.data() : null; },
+    escuchar(c, cb) { return fb.fs.onSnapshot(fb.fs.doc(fb.db, 'mesas', c), s => cb(s.exists() ? s.data() : null), e => console.warn('mesa', e)); },
+    async publicar(c, d) { await fb.fs.updateDoc(fb.fs.doc(fb.db, 'mesas', c), d); },
+    async sentar(c, uid, d) { await fb.fs.setDoc(fb.fs.doc(fb.db, 'mesas', c, 'sentados', uid), d); },
+    escucharSentados(c, cb) { return fb.fs.onSnapshot(fb.fs.collection(fb.db, 'mesas', c, 'sentados'), s => cb(s.docs.map(x => Object.assign({ uid: x.id }, x.data()))), e => console.warn('sentados', e)); },
+    async mano(c, uid, cartas) { await fb.fs.setDoc(fb.fs.doc(fb.db, 'mesas', c, 'manos', uid), { cartas }); },
+    escucharMano(c, uid, cb) { return fb.fs.onSnapshot(fb.fs.doc(fb.db, 'mesas', c, 'manos', uid), s => { if (s.exists()) cb(s.data().cartas); }, e => console.warn('mano', e)); },
+    async misMesas(uid) { const f = fb.fs, q = f.query(f.collection(fb.db, 'mesas'), f.where('miembros', 'array-contains', uid)); const s = await f.getDocs(q); return s.docs.map(x => Object.assign({ codigo: x.id }, x.data())); },
+    async guardarPriv(c, d) { await fb.fs.setDoc(fb.fs.doc(fb.db, 'mesas', c, 'privado', 'estado'), d); },
+    async leerPriv(c) { const s = await fb.fs.getDoc(fb.fs.doc(fb.db, 'mesas', c, 'privado', 'estado')); return s.exists() ? s.data() : null; },
+    async levantar(c, uid) { await fb.fs.deleteDoc(fb.fs.doc(fb.db, 'mesas', c, 'sentados', uid)); },
+    async borrarMesa(c) {
+      const f = fb.fs, r = f.doc(fb.db, 'mesas', c), s = await f.getDoc(r); if (!s.exists()) return;
+      const m = s.data(), uids = new Set((m.miembros || []).concat((m.publico && m.publico.jugadores || []).map(j => j.uid).filter(Boolean)));
+      const borra = ref => f.deleteDoc(ref).catch(() => {});
+      const sent = await f.getDocs(f.collection(fb.db, 'mesas', c, 'sentados')).catch(() => null);
+      if (sent) sent.docs.forEach(x => uids.add(x.id));
+      const acc = await f.getDocs(f.collection(fb.db, 'mesas', c, 'acciones')).catch(() => null);
+      await Promise.all([borra(f.doc(fb.db, 'mesas', c, 'privado', 'estado'))]
+        .concat([...uids].map(u => borra(f.doc(fb.db, 'mesas', c, 'manos', u))))
+        .concat([...uids].map(u => borra(f.doc(fb.db, 'mesas', c, 'sentados', u))))
+        .concat(acc ? acc.docs.map(x => borra(x.ref)) : []));
+      await f.deleteDoc(r);
+    },
+    async accion(c, d) { await fb.fs.addDoc(fb.fs.collection(fb.db, 'mesas', c, 'acciones'), d); },
+    escucharAcciones(c, cb) { return fb.fs.onSnapshot(fb.fs.collection(fb.db, 'mesas', c, 'acciones'), s => { s.docChanges().forEach(ch => { if (ch.type === 'added') { cb(ch.doc.data()); fb.fs.deleteDoc(ch.doc.ref).catch(() => {}); } }); }, e => console.warn('acciones', e)); }
+  };
+  window.Nube = { cargar, entrar, salir, subir, records, get usuario() { return usuario; }, get red() { return fb ? red : null; } };
   try { if (localStorage.getItem('mc-nube') === '1' && navigator.onLine) cargar().catch(() => { }); } catch (e) { }
 })();

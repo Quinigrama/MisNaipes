@@ -18,7 +18,7 @@ let fichasAntes = null, ultimaFase = null, eraMiTurno = false, enPartida = false
 const VEL = () => [1.45, 1, 0.6][PREF.velocidad ?? 1] * (relampago() ? 0.45 : 1);
 const VUELO = () => [720, 520, 330][PREF.velocidad ?? 1] * (relampago() ? 0.6 : 1);
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const avatarDe = i => i === 0 ? miAvatar() : (PERSONAJES[J.jug[i].nombre] ? J.jug[i].nombre : `letra:${J.jug[i].nombre[0]}:#3b6fd1`);
+const avatarDe = i => i === 0 ? miAvatar() : J.jug[i].avatar ? avatarSeguro(J.jug[i].avatar) : (PERSONAJES[J.jug[i].nombre] ? J.jug[i].nombre : `letra:${J.jug[i].nombre[0]}:#3b6fd1`);
 const sitio = i => i === 0 ? $('yoAv') : document.querySelector(`.rival[data-i="${i}"] .avatar`);
 
 /* ---------- Cartas que vuelan (como en Mi Chinchorro) ---------- */
@@ -76,7 +76,8 @@ function bocadillo(i, f) {
 // importancia: 1 = se dice también con «Pocos»; 2 = solo con «Muchos»
 function decir(i, tipo, importancia = 2) {
   if (i === 0 || !(PREF.charla >= importancia) || !J.jug[i]) return;
-  bocadillo(i, azar(FRASES[tipo]));
+  const f = azar(FRASES[tipo]);
+  bocadillo(i, f); dichoOnline(i, f);   // en una mesa online, los demás móviles también lo ven
 }
 
 /* ---------- Empezar, seguir y salir ---------- */
@@ -103,12 +104,14 @@ $('bContinuar').onclick = () => {
 };
 $('bMenu').onclick = () => location.href = '../';
 $('bSalir').onclick = () => {
+  if (ONLINE && ONLINE.empezada) return salirMesaOnline();
   const salir = () => { clearTimeout(reloj); relojParar(false); enPartida = false; ocupado = false; document.querySelectorAll('.bocadillo,.vuelo').forEach(e => e.remove()); ir('inicio'); };
   if (J.fase === 'fin' || J.fase === 'nadie') return salir();
   ventana('<h2>¿Salir de la mesa?</h2><div class="sub">La mano a medias no cuenta: la partida sigue donde acabó la mano anterior.</div>',
     [{ t: 'Salir', f: salir }, { t: 'Seguir jugando', clase: 'no' }]);
 };
 function guardarPartida() {
+  if (ONLINE) return guardarNubeMesa();            // las mesas online se guardan en la nube (online.js)
   LS.set(CLAVE_PARTIDA, { nombres: J.jug.map(p => p.nombre), niveles: J.jug.map(p => p.nivel), puesta: J.puesta, fichas: J.jug.map(p => p.fichas), plato: J.plato, dealer: J.dealer, manoN: J.manoN });
 }
 
@@ -117,6 +120,7 @@ async function arrancarMano() {
   clearTimeout(reloj); $('velo').classList.add('oculto');
   if (ultimaFase !== 'nadie' || !fichasAntes) fichasAntes = J.jug.map(p => p.fichas);
   marcadas.clear(); nuevas.clear(); cogerMuestra = false; pausaBaza = false; llegando = null;
+  if (esAnfitrion()) sillasNuevas();
   repartirJ(); relojNuevaMano();
   enPartida = true; ir('juego');
   ocupado = true; pintar();
@@ -129,6 +133,7 @@ async function arrancarMano() {
 }
 
 function paso() {
+  if (esInvitado()) return pasoInvitado();
   if (!enPartida) return;
   pintar();
   ultimaFase = J.fase;
@@ -138,6 +143,7 @@ function paso() {
   if (mio && !eraMiTurno) { vibrar('turno'); relojEmpezar(); }
   eraMiTurno = mio;
   if (mio) return;                                         // te toca: esperar a que toques
+  if (J.jug[t].remoto) return esperarRemoto(t);            // le toca a alguien de otro móvil (mesa online)
   const miraSolo = !J.jug[0].entra && J.fase !== 'decidir';
   const ms = (J.fase === 'jugar' ? (miraSolo ? 520 : 780) : 700) * VEL();
   reloj = setTimeout(() => jugadaMaquina(t), ms);
@@ -194,6 +200,7 @@ $('mano').onclick = async e => {
     pintar();
   } else if (J.fase === 'jugar' && J.turno === 0) {
     if (!legalesJ(0).some(c => c.id === id)) return aviso(J.baza.length ? 'Esa no puede ser: hay que asistir o fallar' : 'Esa no puede ser');
+    if (esInvitado()) return enviarAccion({ tipo: 'jugar', id });
     const c = J.jug[0].mano.find(x => x.id === id), desde = el.getBoundingClientRect();
     ocupado = true; eraMiTurno = false; relojParar();
     try { const r = jugarCartaJ(0, id); nuevas.clear(); await animarJugada(desde, c, r); } finally { ocupado = false; }
@@ -205,6 +212,8 @@ const maxCambio = () => Math.min(5, J.mazo.length + (cogerMuestra ? 1 : 0));
 $('botones').onclick = async e => {
   const b = e.target.closest('button'); if (!b || ocupado) return;
   const a = b.dataset.a;
+  if (esInvitado() && (a === 'entro' || a === 'paso')) return enviarAccion({ tipo: 'decidir', entra: a === 'entro' });
+  if (esInvitado() && a === 'cambiar') { const ids = [...marcadas], m = cogerMuestra; marcadas.clear(); cogerMuestra = false; return enviarAccion({ tipo: 'cambiar', ids, muestra: m }); }
   if (a === 'entro' || a === 'paso') { eraMiTurno = false; relojParar(); decidirJ(0, a === 'entro'); paso(); }
   else if (a === 'muestra') {
     cogerMuestra = !cogerMuestra;
@@ -268,6 +277,7 @@ function pintar() {
   $('mano').className = 'mano' + (jugando ? ' jugando' : '') + ((J.fase === 'cambio' || J.fase === 'jugar') && !yo.entra ? ' apagada' : '');
   $('mano').innerHTML = orden.map(c => htmlCarta(c, `${marcadas.has(c.id) ? 'marcada' : ''} ${leg && leg.has(c.id) ? 'legal' : ''} ${nuevas.has(c.id) ? 'nueva' : ''}`)).join('');
   pintarMensaje();
+  if (esAnfitrion()) pubOnline();
 }
 
 function pintarMensaje() {
@@ -304,7 +314,7 @@ function verNadie() {
   relojParar(false); guardarPartida(); enPartida = false; anotarNadieJ();
   decir(1 + Math.floor(Math.random() * (J.jug.length - 1)), 'nadie', 1);
   ventana(`<h2>Nadie entra 🤷</h2><div class="sub" style="text-align:center">Todos ponen otra ficha.<br>El plato sube a <b style="color:var(--oro);font-size:26px">${J.plato}</b></div>`,
-    [{ t: '🂠 Repartir otra vez', f: arrancarMano }]);
+    [{ t: '🂠 Repartir otra vez', f: arrancarMano }].concat(ONLINE ? [{ t: '⏸ Pausar la mesa', clase: 'no', f: pausarMesa }] : []));
 }
 function verResultado() {
   relojParar(false); guardarPartida(); enPartida = false;
@@ -325,7 +335,7 @@ function verResultado() {
   }
   const fichas = '<ul class="res">' + J.jug.map((p, i) => { const d = p.fichas - fichasAntes[i]; return `<li><span class="avatar peq">${avatarSVG(avatarDe(i))}</span><span class="n">${nom(i)}</span><span>🪙 ${p.fichas} <span class="${d > 0 ? 'mas' : d < 0 ? 'menos' : ''}">${d > 0 ? '+' : ''}${d}</span></span></li>`; }).join('') + '</ul>';
   setTimeout(() => ventana(`<h2>${tit}</h2>${txt}<div class="sub" style="text-align:left;margin-top:10px">Fichas · en el plato quedan <b>${J.plato}</b></div>${fichas}`,
-    [{ t: '🂠 Siguiente mano', f: arrancarMano }, { t: 'Salir al inicio', clase: 'no', f: () => ir('inicio') }]), 500 * VEL());
+    [{ t: '🂠 Siguiente mano', f: arrancarMano }, ONLINE ? { t: '⏸ Pausar la mesa', clase: 'no', f: pausarMesa } : { t: 'Salir al inicio', clase: 'no', f: () => ir('inicio') }]), 500 * VEL());
 }
 
 ir('inicio');

@@ -4,7 +4,7 @@
 // al echar carta, se juega por ti como lo haría la rival Normal.
 'use strict';
 const RELOJ_BANCO = 40, RELOJ_INC = 2;
-const relojModo = () => JP.reloj || 0;                 // 0 | 8 | 5 | 'ajedrez'
+const relojModo = () => (typeof ONLINE !== 'undefined' && ONLINE) ? 0 : (JP.reloj || 0);   // en mesas online no hay reloj                 // 0 | 8 | 5 | 'ajedrez'
 const relampago = () => !!relojModo();
 
 let relojT = null, relojFin = 0, relojToken = 0, relojTick = 0, relojBanco = RELOJ_BANCO;

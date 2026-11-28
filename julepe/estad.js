@@ -30,6 +30,7 @@ function anotarManoJ(r, antes) {
   EJ.maxFichas = Math.max(EJ.maxFichas, yo.fichas, antes[0]);
   // liga: tú y cada nivel de rival, fichas ganadas o perdidas por mano
   J.jug.forEach((p, i) => {
+    if (i !== 0 && p.remoto) return;                       // las personas de otros móviles no entran en la liga de niveles
     const L = i === 0 ? 'yo' : 'n' + (p.nivel ?? 1), d = p.fichas - antes[i];
     EJ[`lg_${L}_m`]++; EJ[`lg_${L}_f`] += d; EJ[`lg_${L}_q`] += d * d;
     if (r.ganador === i) EJ[`lg_${L}_p`]++;

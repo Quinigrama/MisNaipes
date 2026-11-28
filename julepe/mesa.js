@@ -14,8 +14,9 @@ let llegando = null;          // id de la carta que va volando a la mesa (se pin
 let nuevas = new Set();       // cartas que te han llegado en el cambio
 let fichasAntes = null, ultimaFase = null, eraMiTurno = false, enPartida = false;
 
-const VEL = () => [1.45, 1, 0.6][PREF.velocidad ?? 1];
-const VUELO = () => [720, 520, 330][PREF.velocidad ?? 1];
+// en partida rápida (⏱️) las rivales juegan «relámpago»
+const VEL = () => [1.45, 1, 0.6][PREF.velocidad ?? 1] * (relampago() ? 0.45 : 1);
+const VUELO = () => [720, 520, 330][PREF.velocidad ?? 1] * (relampago() ? 0.6 : 1);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const avatarDe = i => i === 0 ? miAvatar() : (PERSONAJES[J.jug[i].nombre] ? J.jug[i].nombre : `letra:${J.jug[i].nombre[0]}:#3b6fd1`);
 const sitio = i => i === 0 ? $('yoAv') : document.querySelector(`.rival[data-i="${i}"] .avatar`);
@@ -102,7 +103,7 @@ $('bContinuar').onclick = () => {
 };
 $('bMenu').onclick = () => location.href = '../';
 $('bSalir').onclick = () => {
-  const salir = () => { clearTimeout(reloj); enPartida = false; ocupado = false; document.querySelectorAll('.bocadillo,.vuelo').forEach(e => e.remove()); ir('inicio'); };
+  const salir = () => { clearTimeout(reloj); relojParar(false); enPartida = false; ocupado = false; document.querySelectorAll('.bocadillo,.vuelo').forEach(e => e.remove()); ir('inicio'); };
   if (J.fase === 'fin' || J.fase === 'nadie') return salir();
   ventana('<h2>¿Salir de la mesa?</h2><div class="sub">La mano a medias no cuenta: la partida sigue donde acabó la mano anterior.</div>',
     [{ t: 'Salir', f: salir }, { t: 'Seguir jugando', clase: 'no' }]);
@@ -116,7 +117,7 @@ async function arrancarMano() {
   clearTimeout(reloj); $('velo').classList.add('oculto');
   if (ultimaFase !== 'nadie' || !fichasAntes) fichasAntes = J.jug.map(p => p.fichas);
   marcadas.clear(); nuevas.clear(); cogerMuestra = false; pausaBaza = false; llegando = null;
-  repartirJ();
+  repartirJ(); relojNuevaMano();
   enPartida = true; ir('juego');
   ocupado = true; pintar();
   // barajar y repartir: una carta boca abajo vuela a cada sitio
@@ -134,7 +135,7 @@ function paso() {
   if (J.fase === 'nadie') return verNadie();
   if (J.fase === 'fin') return verResultado();
   const t = J.turno, mio = J.jug[t].humano;
-  if (mio && !eraMiTurno) vibrar('turno');
+  if (mio && !eraMiTurno) { vibrar('turno'); relojEmpezar(); }
   eraMiTurno = mio;
   if (mio) return;                                         // te toca: esperar a que toques
   const miraSolo = !J.jug[0].entra && J.fase !== 'decidir';
@@ -194,7 +195,7 @@ $('mano').onclick = async e => {
   } else if (J.fase === 'jugar' && J.turno === 0) {
     if (!legalesJ(0).some(c => c.id === id)) return aviso(J.baza.length ? 'Esa no puede ser: hay que asistir o fallar' : 'Esa no puede ser');
     const c = J.jug[0].mano.find(x => x.id === id), desde = el.getBoundingClientRect();
-    ocupado = true; eraMiTurno = false;
+    ocupado = true; eraMiTurno = false; relojParar();
     try { const r = jugarCartaJ(0, id); nuevas.clear(); await animarJugada(desde, c, r); } finally { ocupado = false; }
     paso();
   }
@@ -204,7 +205,7 @@ const maxCambio = () => Math.min(5, J.mazo.length + (cogerMuestra ? 1 : 0));
 $('botones').onclick = async e => {
   const b = e.target.closest('button'); if (!b || ocupado) return;
   const a = b.dataset.a;
-  if (a === 'entro' || a === 'paso') { eraMiTurno = false; decidirJ(0, a === 'entro'); paso(); }
+  if (a === 'entro' || a === 'paso') { eraMiTurno = false; relojParar(); decidirJ(0, a === 'entro'); paso(); }
   else if (a === 'muestra') {
     cogerMuestra = !cogerMuestra;
     if (cogerMuestra && !marcadas.size) {   // hay que soltar una: se marca la peor (puedes cambiarla)
@@ -214,7 +215,7 @@ $('botones').onclick = async e => {
     pintar();
   } else if (a === 'cambiar') {
     const antes = new Set(J.jug[0].mano.map(c => c.id)), n = marcadas.size;
-    eraMiTurno = false; ocupado = true;
+    eraMiTurno = false; ocupado = true; relojParar();
     try {
       cambiarJ(0, [...marcadas], cogerMuestra); marcadas.clear(); cogerMuestra = false;
       nuevas = new Set(J.jug[0].mano.filter(c => !antes.has(c.id)).map(c => c.id));
@@ -307,13 +308,13 @@ function apuntarEstad(r) {
   LS.set(CLAVE_ESTAD, e);
 }
 function verNadie() {
-  guardarPartida(); enPartida = false;
+  relojParar(false); guardarPartida(); enPartida = false;
   decir(1 + Math.floor(Math.random() * (J.jug.length - 1)), 'nadie', 1);
   ventana(`<h2>Nadie entra 🤷</h2><div class="sub" style="text-align:center">Todos ponen otra ficha.<br>El plato sube a <b style="color:var(--oro);font-size:26px">${J.plato}</b></div>`,
     [{ t: '🂠 Repartir otra vez', f: arrancarMano }]);
 }
 function verResultado() {
-  guardarPartida(); enPartida = false;
+  relojParar(false); guardarPartida(); enPartida = false;
   const r = J.resultado, nom = i => i === 0 ? 'Tú' : esc(J.jug[i].nombre);
   apuntarEstad(r);
   let tit, txt = '';

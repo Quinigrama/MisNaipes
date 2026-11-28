@@ -7,6 +7,7 @@ const OPC = [
   { k: 'perfil', t: 'Quién eres', perfil: true },
   { k: 'mesa', t: 'Con quién juegas', mesa: true },
   { k: 'nivel', j: 1, t: 'Dificultad de todos los rivales', op: [[0, 'Fácil'], [1, 'Normal'], [2, 'Difícil'], [3, 'Experta 🧠']] },
+  { k: 'reloj', j: 1, t: 'Partida rápida ⏱️ (reloj para tu turno y rivales relámpago)', op: [[0, 'No'], [8, '8 s por turno'], [5, '5 s por turno'], ['ajedrez', '♟️ Ajedrez: 40 s por mano + 2 s por jugada']] },
   { k: 'velocidad', t: 'Velocidad de los rivales', op: [[0, 'Despacio'], [1, 'Normal'], [2, 'Rápido']] },
   { k: 'charla', t: 'Comentarios de los personajes 💬', op: [[0, 'No'], [1, 'Pocos'], [2, 'Muchos']] },
   { k: 'fichas', j: 1, t: 'Fichas al empezar una partida nueva', op: [[10, '10'], [20, '20'], [50, '50'], [100, '100']] },

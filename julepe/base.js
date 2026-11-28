@@ -27,7 +27,7 @@ function guardarPref() {
   LS.set('mc-ajustes2', ahora);
 }
 // Lo propio del julepe
-const DEF_J = { jugadores: 4, nivel: 1, nivelDe: {}, rivales: null, fichas: 20 };
+const DEF_J = { jugadores: 4, nivel: 1, nivelDe: {}, rivales: null, fichas: 20, reloj: 0 };
 let JP = Object.assign({}, DEF_J, LS.get('mn-julepe-pref', {}));
 if (JP.n && !LS.get('mn-julepe-pref', {}).jugadores) { JP.jugadores = JP.n; delete JP.n; }   // de la primera versión
 const guardarJP = () => LS.set('mn-julepe-pref', JP);
@@ -82,6 +82,8 @@ function pintarInicio() {
   $('fichasIni').textContent = p ? p.fichas[0] : JP.fichas;
   const e = LS.get('mn-julepe-estad', null);
   $('estadIni').textContent = e && e.manos ? `Manos: ${e.manos} · Platos ganados: ${e.platos} · Julepes: ${e.julepes}` : '';
+  const rm = JP.reloj;
+  $('rapidaIni').textContent = rm ? `⏱️ Partida rápida: ${rm === 'ajedrez' ? '♟️ ajedrez' : rm + ' s por turno'}` : '';
   $('bContinuar').classList.toggle('oculto', !p);
   if (p) $('bContinuar').textContent = `▶ Seguir la partida (mano ${p.manoN + 1})`;
   $('abanico').innerHTML = [{ s: 0, r: 1 }, { s: 1, r: 3 }, { s: 2, r: 12 }, { s: 3, r: 1 }].map((c, k) => htmlCarta(Object.assign({ id: 'a' + k }, c))).join('');

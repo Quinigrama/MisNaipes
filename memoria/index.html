@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d25">
+<title>Memoria de Naipes · MisNaipes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memoria">
+<link rel="stylesheet" href="../comun/estilo.css">
+<style>
+/* Lo propio de Memoria de Naipes (el resto es el estilo de Mi Chinchorro y el julepe) */
+.carta.dorso::before{content:"MN"}
+input,textarea{font:inherit}
+textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:19px;resize:vertical}
+.cuentaIni{background:var(--panel);padding:10px 20px;border-radius:16px;font-size:19px}
+.cuentaIni b{color:var(--oro);font-size:24px}
+/* Mi baraja */
+.palos button{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 4px;font-size:22px;min-width:0;flex:1 1 0}
+.palos button small{font-size:13px;font-weight:700}
+#barajaTabs button{flex:1 1 0;min-width:0;padding:10px 4px;font-size:16px}
+.temaPalo{text-align:center;font-size:16px;margin:10px 0;opacity:.9}
+.rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
+.celda{position:relative;background:none;color:var(--txt);padding:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.celda .carta{width:100%}
+.celda:not(.hecha) .carta{opacity:.55;filter:saturate(.6)}
+.celda .miniFoto{position:absolute;right:-4px;top:-4px;width:44%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--oro),0 3px 8px rgba(0,0,0,.5)}
+.celda .cnom{font-size:13px;font-weight:800;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em}
+.celda:not(.hecha) .cnom{opacity:.6;font-weight:600}
+/* Ficha */
+.fichaTop{display:flex;gap:12px;align-items:stretch;justify-content:center;margin-bottom:10px}
+.fichaTop .carta{width:min(38vw,170px)}
+.fichaFoto{width:min(38vw,170px);aspect-ratio:2/3;border-radius:12px;background:rgba(0,0,0,.28);border:3px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;font-size:17px;cursor:pointer}
+.fichaFoto img{width:100%;height:100%;object-fit:cover}
+.fichaFoto:has(img){border:3px solid var(--oro)}
+.pistaBox{background:rgba(242,193,78,.16);border:2px solid rgba(242,193,78,.45);border-radius:14px;padding:8px 12px;font-size:17px;margin-bottom:10px;line-height:1.45}
+.fotoBots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.fotoBots>*{flex:1 1 30%;text-align:center;text-decoration:none;padding:11px 6px;border-radius:12px;background:rgba(255,255,255,.14);color:var(--txt);font-size:16px;font-weight:700;cursor:pointer}
+.navFicha{display:flex;gap:8px;margin-top:12px}
+.navFicha button{flex:1;padding:14px;font-size:19px;font-weight:800;background:rgba(255,255,255,.14);color:var(--txt)}
+.fon{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fon label{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fon b{color:var(--oro);font-size:22px}
+.fon input{width:100%;padding:8px 4px;border-radius:10px;border:0;font-size:16px;text-align:center}
+.otra{margin-top:8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.otra input{width:100px;padding:8px;border-radius:10px;border:0;font-size:18px}
+/* Mirar las cartas */
+#memorizar{display:flex;flex-direction:column;gap:10px;height:100vh;height:100dvh;overflow:hidden}
+.memCentro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;position:relative}
+#memCarta{display:flex;justify-content:center}
+.grandota{width:min(64vw,300px,42vh)}
+#memCarta .grandota{width:min(64vw,300px,40dvh)}
+.cuenta{font-size:120px;font-weight:900;color:var(--oro);text-shadow:0 4px 0 rgba(0,0,0,.35);animation:flash .6s}
+.posGrande{position:absolute;top:0;left:50%;transform:translateX(-50%);display:none}
+#memAyuda{min-height:52px;display:flex;align-items:center;gap:10px;font-size:22px;text-align:center}
+.fotoAyuda{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--oro)}
+.barraT{height:10px;width:min(320px,80vw);background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin:0 auto}
+.barraT i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e5533d,#f2c14e,#7bd389)}
+.memPos{background:var(--oro);color:#3b2a00;border-radius:12px;padding:4px 12px;font-weight:900;font-size:22px;min-width:48px;text-align:center}
+/* Recordar */
+.recInfo{text-align:center;font-size:20px;margin:4px 0 8px}
+.recInfo b{color:var(--oro)}
+.tira{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;min-height:92px;scroll-behavior:smooth}
+.tira.chica{min-height:0}
+.tiraC{flex:0 0 auto;width:48px;text-align:center;font-size:12px;font-weight:800}
+.tiraC .carta,.tiraC .vacio{width:48px;border-radius:6px}
+.tiraC.sig .vacio{border-color:var(--oro)}
+.carta.nose{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#666;background:#ddd;border-color:#bbb;overflow:hidden;word-break:break-all;font-size:16px}
+.filaBot{display:flex;gap:6px;margin:4px 0 10px}
+.mini2{flex:1;padding:11px 4px;font-size:16px;font-weight:800;background:rgba(255,255,255,.14);color:var(--txt)}
+.mini2.si{background:var(--oro);color:#3b2a00}
+.mini2:disabled{opacity:.35}
+.rejSel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.selC{background:none;padding:0;border-radius:9px}
+.selC .carta{width:100%}
+.selC:active .carta{transform:scale(.95)}
+.selC.usada{opacity:.25}
+.pregunta{text-align:center;font-size:24px;font-weight:800;margin:6px 0 10px}
+.preguntaC{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px;font-size:19px}
+.preguntaC .carta{width:min(34vw,140px)}
+.numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.numeros button{padding:14px 0;font-size:21px;font-weight:800;background:rgba(255,255,255,.14);color:var(--txt)}
+.veredicto{text-align:center;font-size:34px;font-weight:900;margin:8px 0}
+.veredicto.bien{color:#7bd389}.veredicto.mal{color:#ffb4a6}
+.solucion{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:16px;padding:12px;margin-bottom:14px;font-size:19px}
+.solucion .carta{width:90px;flex:0 0 auto}
+.persP{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;color:var(--oro)}
+.persP .fotoAyuda{width:40px;height:40px}
+#tecla{font-size:22px;letter-spacing:1px}
+/* Resultado */
+.filaRes{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+.filaRes .pos{width:26px;text-align:center;font-weight:900;color:var(--oro)}
+.filaRes .carta{width:38px;flex:0 0 auto;border-radius:5px;border-width:1px}
+.filaRes .txt{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.2}
+.filaRes .txt small{display:block;font-weight:500;font-size:13px;color:#ffb4a6}
+.filaRes.ko{background:rgba(229,83,61,.12);border-radius:10px}
+.filaRes[data-id]{cursor:pointer}
+/* Repaso */
+.tarjeta{background:var(--panel);border-radius:20px;padding:16px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.tarjCarta .carta{width:min(46vw,200px)}
+.tarjPers{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:26px}
+.tarjPers img{width:min(56vw,230px);aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 0 0 3px var(--oro)}
+.sinfoto{font-size:90px}
+.revela{display:flex;gap:14px;align-items:center;width:100%}
+.revela>.carta{width:min(32vw,140px);flex:0 0 auto}
+.revTxt{display:flex;flex-direction:column;gap:4px;font-size:24px;min-width:0}
+.revTxt b{color:var(--oro)}
+.revTxt small{font-size:15px;opacity:.85}
+.revTxt .pistaM{font-size:14px;opacity:.75}
+.fotoRev{width:96px;height:96px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 2px var(--oro)}
+.relato{background:rgba(255,248,231,.95);color:#2a2116;border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.4;width:100%;font-style:italic}
+.jbot{display:flex;gap:8px;margin-top:12px}
+.jbot button{flex:1;padding:16px 8px;font-size:19px;font-weight:800;background:rgba(255,255,255,.16);color:var(--txt)}
+.jbot button.si{background:var(--oro);color:#3b2a00;box-shadow:0 4px 0 #a8801f}
+.ayuda li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="p-oros" viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#f1b800" stroke="#9a6b00" stroke-width="5"/><circle cx="50" cy="50" r="27" fill="#ffd54a" stroke="#9a6b00" stroke-width="4"/><circle cx="50" cy="50" r="9" fill="#9a6b00"/></symbol>
+    <symbol id="p-copas" viewBox="0 0 100 100"><path d="M16 12H84Q86 58 50 64Q14 58 16 12Z" fill="#d93a32" stroke="#8e1c16" stroke-width="4"/><rect x="18" y="12" width="64" height="9" fill="#f1b800"/><rect x="44" y="62" width="12" height="18" fill="#f1b800" stroke="#8e1c16" stroke-width="3"/><ellipse cx="50" cy="86" rx="26" ry="9" fill="#d93a32" stroke="#8e1c16" stroke-width="4"/></symbol>
+    <symbol id="p-espadas" viewBox="0 0 100 100"><path d="M50 2L59 14V64H41V14Z" fill="#9cc3f0" stroke="#1e4f9a" stroke-width="4"/><rect x="20" y="62" width="60" height="10" rx="5" fill="#1e4f9a"/><rect x="44" y="72" width="12" height="17" fill="#f1b800" stroke="#1e4f9a" stroke-width="3"/><circle cx="50" cy="93" r="6" fill="#1e4f9a"/></symbol>
+    <symbol id="p-bastos" viewBox="0 0 100 100"><path d="M40 95Q35 52 31 16Q50 -2 69 16Q65 52 60 95Z" fill="#6aa84f" stroke="#255c22" stroke-width="4"/><circle cx="41" cy="38" r="6" fill="#255c22"/><circle cx="60" cy="54" r="6" fill="#255c22"/><circle cx="45" cy="72" r="5" fill="#255c22"/><path d="M38 18Q50 10 62 18" stroke="#c9e8b5" stroke-width="4" fill="none"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ INICIO ============ -->
+<section id="inicio">
+  <div class="abanico" id="abanico"></div>
+  <h1>Memoria de <span>Naipes</span></h1>
+  <div class="cuentaIni"><span id="cuentaIni"></span><div class="pie" id="ultimoIni"></div></div>
+  <button class="grande" data-ir="testcfg">⏱️ Hacer un test</button>
+  <button class="secund" data-ir="baraja">📇 Mi baraja <small style="display:block;font-weight:500;opacity:.8">personaje, foto y relato de cada carta</small></button>
+  <button class="secund" data-ir="repaso">🎓 Repasar mis fichas</button>
+  <button class="secund" data-ir="historial">📊 Mis resultados</button>
+  <button class="secund" data-ir="ajustes">⚙️ Ajustes</button>
+  <button class="secund" data-ir="ayuda">📖 Cómo funciona</button>
+  <button class="secund" onclick="location.href='../'">← Volver a MisNaipes</button>
+</section>
+
+<!-- ============ MI BARAJA ============ -->
+<section id="baraja" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>📇 Mi baraja</h2></div>
+  <div class="nota" id="barajaCuenta" style="text-align:center;margin-bottom:8px"></div>
+  <div class="seg" id="barajaTabs"></div>
+  <div class="temaPalo" id="barajaTema"></div>
+  <div class="rejilla" id="barajaRejilla"></div>
+</section>
+
+<!-- ============ FICHA ============ -->
+<section id="ficha" class="oculto">
+  <div class="barra"><button class="volver" id="bFichaVolver">← Mi baraja</button><h2 id="fichaTit"></h2></div>
+  <div class="fichaTop"><div id="fichaCarta"></div><div class="fichaFoto" id="fichaFoto"></div></div>
+  <div class="fotoBots">
+    <label for="inFoto">🖼️ Elegir foto</label>
+    <label for="inCamara">📷 Hacer foto</label>
+    <a id="bBuscarFoto" class="oculto" target="_blank" rel="noopener">🔍 Buscar en Google</a>
+    <button id="bQuitarFoto" class="oculto">🗑️ Quitar</button>
+  </div>
+  <input type="file" id="inFoto" accept="image/*" hidden>
+  <input type="file" id="inCamara" accept="image/*" capture="environment" hidden>
+  <div class="pistaBox" id="fichaPista"></div>
+  <div class="opc"><div class="tit">👤 Personaje</div><input id="fPersonaje" placeholder="Ej.: Rafa Nadal" autocomplete="off"></div>
+  <div class="opc"><div class="tit">📖 Mi relato (cuanto más exagerado, mejor)</div><textarea id="fRelato" rows="4" placeholder="Ej.: Veo a Rafa Nadal dando raquetazos a dos copas enormes, ¡que salen volando y se rompen!"></textarea></div>
+  <div class="nota">Se guarda solo ✔️</div>
+  <div class="navFicha"><button id="bFichaAnt">‹ Anterior</button><button id="bFichaSig">Siguiente ›</button></div>
+</section>
+
+<!-- ============ PREPARAR EL TEST ============ -->
+<section id="testcfg" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>⏱️ El test</h2></div>
+  <div id="cfgCuerpo"></div>
+  <div class="nota" id="cfgNota" style="margin-bottom:12px"></div>
+  <button class="grande" id="bEmpezar" style="margin:0 auto 20px">▶ Empezar</button>
+</section>
+
+<!-- ============ MIRAR LAS CARTAS ============ -->
+<section id="memorizar" class="oculto">
+  <div class="cab"><button class="volver" id="bMemParar">✋ Parar</button><div class="info" id="memInfo"></div><span class="memPos" id="memPos"></span></div>
+  <div class="memCentro">
+    <div id="memCarta"></div>
+    <div id="memAyuda"></div>
+  </div>
+  <div class="barraT" id="memBarra"><i></i></div>
+  <button class="grande" id="bMemSig" style="margin:0 auto">Siguiente ›</button>
+</section>
+
+<!-- ============ RECORDAR ============ -->
+<section id="recordar" class="oculto">
+  <div class="barra"><button class="volver" id="bRecSalir">✋ Dejar</button><h2 id="recModo" style="font-size:21px"></h2></div>
+  <div id="recCuerpo"></div>
+</section>
+
+<!-- ============ RESULTADO ============ -->
+<section id="resultado" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Inicio</button><h2>Resultado</h2></div>
+  <div id="resCuerpo"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 20px">
+    <button class="grande" id="bResOtra">🔁 Otro test igual</button>
+    <button class="secund" id="bResRepasar">🎓 Repasar las que fallé</button>
+    <button class="secund" data-ir="testcfg">⚙️ Cambiar el test</button>
+  </div>
+</section>
+
+<!-- ============ REPASO ============ -->
+<section id="repaso" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>🎓 Repasar</h2></div>
+  <div id="repCuerpo"></div>
+</section>
+
+<!-- ============ RESULTADOS ============ -->
+<section id="historial" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>📊 Mis resultados</h2></div>
+  <div id="histCuerpo"></div>
+  <button class="secund" id="bBorrarHist" style="margin:16px auto 24px">🗑️ Borrar los resultados</button>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section id="ajustes" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>⚙️ Ajustes</h2></div>
+  <div id="opciones"></div>
+  <input type="file" id="inCopia" accept="application/json,.json" hidden>
+</section>
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section id="ayuda" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>📖 Cómo funciona</h2></div>
+  <div class="grupo reglas ayuda"><ul>
+    <li><b>1. Crea tu baraja mnemotécnica.</b> En 📇 Mi baraja, cada carta tiene su ficha: un <b>personaje</b>, una <b>foto</b> y un <b>relato</b> exagerado que los una.</li>
+    <li><b>2. Usa tus reglas.</b> Cada palo tiene un tema (por ejemplo copas = deportistas) y la tabla fonética da las letras de cada número (2 = N, Ñ). Así el <b>2 de copas</b> es <b>Rafa Nadal</b>: deportista y con N.</li>
+    <li><b>3. Imagina algo exagerado.</b> «Veo a Rafa Nadal dando raquetazos a las copas, muy fuerte». Cuanto más absurdo, mejor se recuerda.</li>
+    <li><b>4. Repasa</b> en 🎓: te enseño la carta y dices el personaje, o al revés. Las que fallas salen más.</li>
+    <li><b>5. Haz el test.</b> Eliges cuántas cartas y cuánto tiempo para cada una. Salen de una en una con su número. Luego las recuerdas: <b>ordenándolas</b>, contestando <b>preguntas</b> («¿cuál era la nº 5?») o <b>tecleándolas</b> (2c, ao, se…).</li>
+    <li>💡 Para el test, une cada carta con la anterior en una historia o colócalas en un recorrido que conozcas bien (tu casa, tu calle).</li>
+    <li>💾 Tus fichas y fotos se guardan en este móvil. Haz una copia en ⚙️ Ajustes de vez en cuando.</li>
+  </ul></div>
+</section>
+
+<div class="velo oculto" id="velo"><div class="ventana" id="ventana"></div></div>
+<div class="aviso oculto" id="aviso"></div>
+
+<script src="base.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="fichas.js"></script>
+<script src="test.js"></script>
+<script src="repaso.js"></script>
+<script>
+$('bRecSalir').onclick = () => ventana('<h2>¿Dejar el test?</h2><div class="sub">No se guardará el resultado.</div>', [{ t: 'Sí, dejarlo', f: () => { T = null; ir('inicio'); } }, { t: 'No, sigo', clase: 'no' }]);
+$('velo').onclick = e => { if (e.target === $('velo')) $('velo').classList.add('oculto'); };
+FOTOS.cargarTodas().then(() => ir('inicio'));
+if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+</script>
+</body>
+</html>

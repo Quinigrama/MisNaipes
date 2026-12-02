@@ -114,7 +114,7 @@ const blobA64 = b => new Promise(ok => { const r = new FileReader(); r.onload = 
 async function exportar() {
   const fotos = {};
   for (const id of Object.keys(FOTO_URL)) { try { const b = await FOTOS.get(id); if (b) fotos[id] = await blobA64(b); } catch (e) { } }
-  const datos = { app: 'memoria-de-naipes', v: 1, t: Date.now(), pref: PM, fichas: FICHAS, fotos, historial: LS.get('mn-memoria-historial', []), repaso: LS.get('mn-memoria-repaso', {}) };
+  const datos = { app: 'memoria-de-naipes', v: 1, t: Date.now(), pref: PM, fichas: FICHAS, fotos, historial: LS.get('mn-memoria-historial', []), repaso: LS.get('mn-memoria-repaso', {}), notasPila: LS.get('mn-memoria-pila-notas', {}) };
   const blob = new Blob([JSON.stringify(datos)], { type: 'application/json' });
   const nombre = `memoria-de-naipes-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([blob], nombre, { type: 'application/json' });
@@ -132,6 +132,7 @@ async function importar(file) {
       Object.assign(FICHAS, d.fichas || {}); LS.set('mn-memoria-fichas', FICHAS);
       if (d.pref) { PM = Object.assign({}, DEF_M, d.pref); PM.temas = Object.assign({}, DEF_M.temas, PM.temas); PM.fon = Object.assign({}, DEF_M.fon, PM.fon); guardarPM(); }
       if (Array.isArray(d.historial)) { const h = LS.get('mn-memoria-historial', []), ya = new Set(h.map(x => x.t)); LS.set('mn-memoria-historial', h.concat(d.historial.filter(x => !ya.has(x.t))).sort((a, b) => b.t - a.t).slice(0, 300)); }
+      if (d.notasPila) LS.set('mn-memoria-pila-notas', Object.assign(LS.get('mn-memoria-pila-notas', {}), d.notasPila));
       if (d.repaso) LS.set('mn-memoria-repaso', Object.assign(LS.get('mn-memoria-repaso', {}), d.repaso));
       for (const [id, u] of Object.entries(d.fotos || {})) { try { await FOTOS.put(id, await (await fetch(u)).blob()); } catch (e) { } }
       aviso('¡Copia recuperada! ✅'); PINTAR.ajustes();

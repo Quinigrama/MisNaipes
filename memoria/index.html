@@ -116,6 +116,26 @@ textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:19px;resi
 .jbot{display:flex;gap:8px;margin-top:12px}
 .jbot button{flex:1;padding:16px 8px;font-size:19px;font-weight:800;background:rgba(255,255,255,.16);color:var(--txt)}
 .jbot button.si{background:var(--oro);color:#3b2a00;box-shadow:0 4px 0 #a8801f}
+.tamCab{display:flex;flex-direction:column;font-size:20px;margin-bottom:10px}
+.tamCab small{font-size:14px;opacity:.8}
+.flojas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;font-size:11px;font-weight:700}
+.rejNum{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 6px}
+.celdaN{background:none;padding:0;color:var(--txt);display:flex;flex-direction:column;align-items:center;font-size:14px;gap:2px}
+.celdaN b{color:var(--oro)}
+.celdaN .carta{width:100%;border-radius:5px}
+.estudio{display:flex;align-items:center;gap:12px;margin-bottom:12px;position:relative}
+.estudio .grandota{width:min(36vw,160px)}
+.numGrande{position:absolute;left:-4px;top:-8px;z-index:3;background:var(--oro);color:#3b2a00;border-radius:14px;padding:2px 10px;font-weight:900;font-size:30px;line-height:1.1;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.numGrande small{display:block;font-size:11px;font-weight:800}
+.estTxt{display:flex;flex-direction:column;gap:6px;font-size:21px;min-width:0}
+.estTxt small{font-size:14px;opacity:.85}
+.estTxt a{color:var(--oro)}
+.numPreg{display:inline-block;background:var(--oro);color:#3b2a00;border-radius:12px;padding:0 12px}
+.acaan{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;font-size:18px;margin-bottom:8px;font-style:italic}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:6px auto 0}
+.teclado button{padding:14px 0;font-size:24px;font-weight:800;background:rgba(255,255,255,.14);color:var(--txt)}
+.teclado button.si{background:var(--oro);color:#3b2a00}
+.pantallaN{grid-column:1/-1;background:rgba(0,0,0,.3);border-radius:12px;text-align:center;font-size:40px;font-weight:900;color:var(--oro);padding:4px}
 .ayuda li{margin-bottom:10px}
 </style>
 </head>
@@ -137,6 +157,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:19px;resi
   <button class="grande" data-ir="testcfg">⏱️ Hacer un test</button>
   <button class="secund" data-ir="baraja">📇 Mi baraja <small style="display:block;font-weight:500;opacity:.8">personaje, foto y relato de cada carta</small></button>
   <button class="secund" data-ir="repaso">🎓 Repasar mis fichas</button>
+  <button class="secund" data-ir="tamariz">🎩 Baraja memorizada <small style="display:block;font-weight:500;opacity:.8">el orden fijo de Tamariz, como los magos</small></button>
   <button class="secund" data-ir="historial">📊 Mis resultados</button>
   <button class="secund" data-ir="ajustes">⚙️ Ajustes</button>
   <button class="secund" data-ir="ayuda">📖 Cómo funciona</button>
@@ -227,6 +248,24 @@ textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:19px;resi
   <input type="file" id="inCopia" accept="application/json,.json" hidden>
 </section>
 
+<!-- ============ BARAJA MEMORIZADA (TAMARIZ) ============ -->
+<section id="tamariz" class="oculto">
+  <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>🎩 Baraja memorizada</h2></div>
+  <div id="tamCuerpo"></div>
+</section>
+<section id="tamEstudio" class="oculto">
+  <div class="barra"><button class="volver" data-ir="tamariz">← Volver</button><h2>📖 Estudiar el orden</h2></div>
+  <div id="tamEstCuerpo"></div>
+</section>
+<section id="tamPractica" class="oculto">
+  <div class="barra"><button class="volver" data-ir="tamariz">← Volver</button><h2>🏋️ Practicar</h2></div>
+  <div id="tamPrCuerpo"></div>
+</section>
+<section id="tamOrden" class="oculto">
+  <div class="barra"><button class="volver" data-ir="tamariz">← Volver</button><h2>✏️ Mi orden propio</h2></div>
+  <div id="tamOrdCuerpo"></div>
+</section>
+
 <!-- ============ CÓMO FUNCIONA ============ -->
 <section id="ayuda" class="oculto">
   <div class="barra"><button class="volver" data-ir="inicio">← Volver</button><h2>📖 Cómo funciona</h2></div>
@@ -237,6 +276,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:19px;resi
     <li><b>4. Repasa</b> en 🎓: te enseño la carta y dices el personaje, o al revés. Las que fallas salen más.</li>
     <li><b>5. Haz el test.</b> Eliges cuántas cartas y cuánto tiempo para cada una. Salen de una en una con su número. Luego las recuerdas: <b>ordenándolas</b>, contestando <b>preguntas</b> («¿cuál era la nº 5?») o <b>tecleándolas</b> (2c, ao, se…).</li>
     <li>💡 Para el test, une cada carta con la anterior en una historia o colócalas en un recorrido que conozcas bien (tu casa, tu calle).</li>
+    <li>🎩 <b>Baraja memorizada:</b> en vez de una baraja mezclada distinta cada vez, aprendes un <b>orden fijo</b> (la Mnemónica de Tamariz adaptada a la baraja española, o uno tuyo). Así sabes en qué posición está cada carta, que es la base de muchos juegos de magia.</li>
     <li>💾 Tus fichas y fotos se guardan en este móvil. Haz una copia en ⚙️ Ajustes de vez en cuando.</li>
   </ul></div>
 </section>
@@ -249,6 +289,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:19px;resi
 <script src="fichas.js"></script>
 <script src="test.js"></script>
 <script src="repaso.js"></script>
+<script src="tamariz.js"></script>
 <script>
 $('bRecSalir').onclick = () => ventana('<h2>¿Dejar el test?</h2><div class="sub">No se guardará el resultado.</div>', [{ t: 'Sí, dejarlo', f: () => { T = null; ir('inicio'); } }, { t: 'No, sigo', clase: 'no' }]);
 $('velo').onclick = e => { if (e.target === $('velo')) $('velo').classList.add('oculto'); };

@@ -1,7 +1,7 @@
 // Julepe (MisNaipes): guarda sus archivos para jugar sin internet.
 // Las cachés son comunes a todo quinigrama.github.io: este solo crea y borra las suyas (PREFIJO).
 const PREFIJO = 'misnaipes-julepe-';
-const CACHE = PREFIJO + 'v9';
+const CACHE = PREFIJO + 'v10';
 const BASE = ['./', 'index.html', 'reglas.js', 'bots.js', 'base.js', 'ajustes.js', 'estad.js', 'nube.js', 'online.js', 'mesa.js', 'reloj.js', 'manifest.webmanifest', '../icon-192.png', '../icon-512.png',
   '../comun/estilo.css', '../comun/avatares.js', '../comun/sonido.js', '../comun/radio.js'];
 const NAIPES = [];
@@ -17,8 +17,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || !MIOS.has(u.pathname)) return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
-    if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
+  // Si GitHub falla (error 5xx, como la página del unicornio), se usa lo guardado en el móvil en vez de mostrar el error (09/12/2026)
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(async r => {
+    if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); return r; }
+    if (r.status >= 500) { const g = await caches.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await caches.match('index.html')); if (g) return g; }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
 });

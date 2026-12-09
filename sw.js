@@ -2,7 +2,7 @@
 // Cada juego tiene su propio service worker en su carpeta (julepe/sw.js…), que se ocupa de sus archivos.
 // Ojo: las cachés son comunes a todo quinigrama.github.io: este solo crea y borra las suyas (PREFIJO).
 const PREFIJO = 'misnaipes-menu-';
-const CACHE = PREFIJO + 'v7';
+const CACHE = PREFIJO + 'v8';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'comun/estilo.css'];
 const RAIZ = new URL('./', self.location).pathname;   // /MisNaipes/
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
@@ -18,7 +18,10 @@ self.addEventListener('fetch', e => {
   const mio = u.pathname === RAIZ || ARCHIVOS.some(a => a !== './' && u.pathname === RAIZ + a);
   if (!mio) return;
   // cache: 'no-cache' = preguntar siempre a GitHub si hay versión nueva (si no la hay, contesta «sin cambios» en un momento)
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
-    const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+  // Si GitHub falla (error 5xx, como la página del unicornio), se usa lo guardado en el móvil en vez de mostrar el error (09/12/2026)
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(async r => {
+    if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); return r; }
+    if (r.status >= 500) { const g = await caches.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await caches.match('index.html')); if (g) return g; }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
 });

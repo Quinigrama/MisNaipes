@@ -61,7 +61,7 @@ function pintarAjustes() {
       const muestra = [{ s: 0, r: 1 }, { s: 1, r: 12 }, { s: 2, r: 7 }];
       const opcion = (v, l) => { const g = PREF.naipes; PREF.naipes = v; const cs = muestra.map((c, k) => htmlCarta(Object.assign({ id: 'm' + k }, c))).join(''); PREF.naipes = g;
         return `<button data-k="naipes" data-v='"${v}"' aria-pressed="${PREF.naipes === v}" class="naipe"><span class="trio">${cs}</span>${l}</button>`; };
-      h += `<div class="seg">${opcion('clasicas', 'Clásicos')}${opcion('castellana', 'Castellana')}${opcion('dibujadas', 'Sencillos')}</div></div>`;
+      h += `<div class="seg">${opcion('grabado', 'Clásica')}${opcion('castellana', 'Castellana')}${opcion('dibujadas', 'Sencillos')}</div></div>`;
       continue;
     }
     h += `<div class="seg">${o.op.map(([v, l]) => `<button data-k="${o.k}" data-j="${o.j ? 1 : ''}" data-v='${JSON.stringify(v)}' aria-pressed="${val(o) === v}">${l}</button>`).join('')}</div></div>`;

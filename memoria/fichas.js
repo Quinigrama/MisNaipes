@@ -81,7 +81,7 @@ function verFoto(id) {
 
 /* ---------- Ajustes ---------- */
 const OPC_ASPECTO = [
-  { k: 'naipes', t: 'Naipes', op: [['clasicas', 'Clásicos'], ['castellana', 'Castellana'], ['dibujo', 'Dibujados']] },
+  { k: 'naipes', t: 'Naipes', op: [['grabado', 'Clásica'], ['castellana', 'Castellana'], ['dibujo', 'Dibujados']] },
   { k: 'indices', t: 'Números grandes en los naipes', op: [[true, 'Sí'], [false, 'No']] },
   { k: 'tapete', t: 'Tapete', op: [['verde', '🟩 Verde'], ['azul', '🟦 Azul'], ['granate', '🟥 Granate'], ['madera', '🟫 Madera'], ['noche', '⬛ Noche']] },
   { k: 'dibujo', t: 'Dibujo del tapete', op: [['A', 'A · Liso'], ['B', 'B · Muy suave'], ['C', 'C · Suave'], ['D', 'D · Marcado']] },

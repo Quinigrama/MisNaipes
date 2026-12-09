@@ -16,9 +16,11 @@ const LS = {
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Gustos compartidos con Mi Chinchorro (mismos valores por defecto que allí)
-const DEF = { sonido: 1, vibrar: true, tapete: 'verde', dibujo: 'A', reverso: 'rojo', naipes: 'clasicas', indices: true,
+const DEF = { sonido: 1, vibrar: true, tapete: 'verde', dibujo: 'A', reverso: 'rojo', naipes: 'grabado', indices: true,
   velocidad: 1, charla: 2, genero: '', nombre: '', avatar: null, perfilHecho: false, rivales: ['Matilde', 'Elvira', 'Pepita'] };
 let PREF = Object.assign({}, DEF, LS.get('mc-ajustes2', {}));
+// La baraja «Clásica» es ahora la propia de Mi Chinchorro (naipes-grabado, 09/12/2026); la antigua «clasicas» pasa a ella
+if (PREF.naipes === 'clasicas') PREF.naipes = 'grabado';
 // guarda sin pisar lo que Mi Chinchorro haya cambiado mientras tanto (solo se escriben las claves que toca el julepe)
 const CLAVES_COMUNES = Object.keys(DEF).concat(['fotoGoogle', 'radio']);
 function guardarPref() {
@@ -39,8 +41,8 @@ function htmlCarta(c, extra = '') {
   const ind = PREF.indices ? `<span class="indice">${c.r}</span>` : '';
   if (PREF.naipes === 'castellana')
     return `<div class="carta foto c-${p} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}"><img src="${RAIZ}naipes-castellana/${rr}${LETRA[c.s]}.svg" alt="" draggable="false">${ind}</div>`;
-  if (PREF.naipes === 'clasicas')
-    return `<div class="carta foto c-${p} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}"><img src="${RAIZ}naipes/${rr}${LETRA[c.s]}.jpg" alt="" draggable="false">${ind}</div>`;
+  if (PREF.naipes === 'clasicas' || PREF.naipes === 'grabado')
+    return `<div class="carta foto c-${p} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}"><img src="${RAIZ}naipes-grabado/${rr}${LETRA[c.s]}.webp" alt="" draggable="false">${ind}</div>`;
   return `<div class="carta c-${p} ${fig ? 'fig' : ''} ${extra}" data-id="${c.id}" aria-label="${nombreCarta(c)}">
     <span class="esq">${c.r}</span><svg class="palo"><use href="#p-${p}"/></svg>${fig ? `<span class="figtxt">${fig}</span>` : ''}</div>`;
 }

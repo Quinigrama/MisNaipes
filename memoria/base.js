@@ -18,8 +18,10 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const azar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- Gustos compartidos con Mi Chinchorro (solo los de aspecto y sonido) ---------- */
-const DEF = { sonido: 1, vibrar: true, tapete: 'verde', dibujo: 'A', reverso: 'rojo', naipes: 'clasicas', indices: true };
+const DEF = { sonido: 1, vibrar: true, tapete: 'verde', dibujo: 'A', reverso: 'rojo', naipes: 'grabado', indices: true };
 let PREF = Object.assign({}, DEF, LS.get('mc-ajustes2', {}));
+// La baraja «Clásica» es ahora la propia de Mi Chinchorro (naipes-grabado, 09/12/2026); la antigua «clasicas» pasa a ella
+if (PREF.naipes === 'clasicas') PREF.naipes = 'grabado';
 function guardarPref() {
   const ahora = LS.get('mc-ajustes2', {});
   for (const k of Object.keys(DEF)) if (PREF[k] !== undefined) ahora[k] = PREF[k];
@@ -53,8 +55,8 @@ function htmlCarta(id, extra = '') {
   const lab = `data-id="${id}" aria-label="${nombreCarta(id)}"`;
   if (PREF.naipes === 'castellana')
     return `<div class="carta foto c-${p} ${extra}" ${lab}><img src="${RAIZ}naipes-castellana/${rr}${LETRA[c.s]}.svg" alt="" draggable="false">${ind}</div>`;
-  if (PREF.naipes === 'clasicas')
-    return `<div class="carta foto c-${p} ${extra}" ${lab}><img src="${RAIZ}naipes/${rr}${LETRA[c.s]}.jpg" alt="" draggable="false">${ind}</div>`;
+  if (PREF.naipes === 'clasicas' || PREF.naipes === 'grabado')
+    return `<div class="carta foto c-${p} ${extra}" ${lab}><img src="${RAIZ}naipes-grabado/${rr}${LETRA[c.s]}.webp" alt="" draggable="false">${ind}</div>`;
   return `<div class="carta c-${p} ${fig ? 'fig' : ''} ${extra}" ${lab}><span class="esq">${c.r}</span><svg class="palo"><use href="#p-${p}"/></svg>${fig ? `<span class="figtxt">${fig}</span>` : ''}</div>`;
 }
 

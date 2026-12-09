@@ -2,7 +2,7 @@
 // Las cachés son comunes a todo quinigrama.github.io: este solo crea y borra las suyas (PREFIJO).
 // Las fichas y las fotos NO van aquí: están en localStorage e IndexedDB.
 const PREFIJO = 'misnaipes-memoria-';
-const CACHE = PREFIJO + 'v3';
+const CACHE = PREFIJO + 'v4';
 const BASE = ['./', 'index.html', 'base.js', 'fichas.js', 'test.js', 'repaso.js', 'tamariz.js', 'manifest.webmanifest', '../icon-192.png', '../icon-512.png',
   '../comun/estilo.css', '../comun/sonido.js'];
 const NAIPES = [];

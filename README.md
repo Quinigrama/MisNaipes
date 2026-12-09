@@ -35,3 +35,7 @@ herramientas/           → generadores de barajas e iconos
 - **iPhone (Safari):** abre el enlace → Compartir → *Añadir a pantalla de inicio*
 
 El dinero es de mentira 😉
+
+## Derechos de autor
+
+© 2026 Rober · Quinigrama. **Todos los derechos reservados.** El código, las barajas y las imágenes no se pueden copiar, modificar ni reutilizar sin permiso. Ver [AVISO-LEGAL.md](AVISO-LEGAL.md).

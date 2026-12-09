@@ -38,4 +38,4 @@ El dinero es de mentira 😉
 
 ## Derechos de autor
 
-© 2026 Rober · Quinigrama. **Todos los derechos reservados.** El código, las barajas y las imágenes no se pueden copiar, modificar ni reutilizar sin permiso. Ver [AVISO-LEGAL.md](AVISO-LEGAL.md).
+© 2026 Roberto · Quinigrama. **Todos los derechos reservados.** El código, las barajas y las imágenes no se pueden copiar, modificar ni reutilizar sin permiso. Ver [AVISO-LEGAL.md](AVISO-LEGAL.md).

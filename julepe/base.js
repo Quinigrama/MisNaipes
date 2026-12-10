@@ -16,7 +16,7 @@ const LS = {
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Gustos compartidos con Mi Chinchorro (mismos valores por defecto que allí)
-const DEF = { sonido: 1, vibrar: true, tapete: 'verde', dibujo: 'A', reverso: 'rojo', naipes: 'grabado', indices: true,
+const DEF = { sonido: 1, sonidoTipo: 'real', vibrar: true, tapete: 'verde', dibujo: 'A', reverso: 'rojo', naipes: 'grabado', indices: true,
   velocidad: 1, charla: 2, genero: '', nombre: '', avatar: null, perfilHecho: false, rivales: ['Matilde', 'Elvira', 'Pepita'] };
 let PREF = Object.assign({}, DEF, LS.get('mc-ajustes2', {}));
 // La baraja «Clásica» es ahora la propia de Mi Chinchorro (naipes-grabado, 09/12/2026); la antigua «clasicas» pasa a ella

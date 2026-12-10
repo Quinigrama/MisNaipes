@@ -16,6 +16,7 @@ const OPC = [
   { k: 'indices', t: 'Números grandes en los naipes (Clásicos y Castellana)', op: [[true, 'Sí'], [false, 'No']] },
   { k: 'vibrar', t: 'Vibración (cuando te toca)', op: [[true, 'Sí'], [false, 'No']] },
   { k: 'sonido', t: 'Sonido 🔊', op: [[0, 'No'], [1, 'Efectos'], [2, 'Efectos y voces']] },
+  { k: 'sonidoTipo', t: 'Tipo de sonido de las cartas (prueba)', op: [['real', '🃏 Real (grabado)'], ['clasico', '🎛️ Clásico (el de siempre)']] },
   { k: 'tapete', t: 'Tapete', op: [['verde', '🟩 Verde'], ['azul', '🟦 Azul'], ['granate', '🟥 Granate'], ['madera', '🟫 Madera'], ['noche', '⬛ Noche']] },
   { k: 'dibujo', t: 'Dibujo del tapete (oros, copas, espadas y bastos)', op: [['A', 'A · Liso'], ['B', 'B · Muy suave'], ['C', 'C · Suave'], ['D', 'D · Marcado']] },
   { k: 'reverso', t: 'Reverso de las cartas', op: [['rojo', '🟥 Rojo'], ['azul', '🟦 Azul'], ['verde', '🟩 Verde'], ['morado', '🟪 Morado'], ['negro', '⬛ Negro']] }
@@ -81,7 +82,7 @@ function pintarAjustes() {
     else if (b.dataset.j) { JP[b.dataset.k] = JSON.parse(b.dataset.v); if (b.dataset.k === 'nivel') JP.nivelDe = {}; if (b.dataset.k === 'jugadores') JP.rivales = rivalesJulepe(); }
     else PREF[b.dataset.k] = JSON.parse(b.dataset.v);
     guardarPref(); guardarJP(); aplicarTema(); pintarAjustes();
-    if (b.dataset.k === 'sonido' && PREF.sonido > 0) { sonar('carta'); if (PREF.sonido === 2) setTimeout(() => hablar('Matilde', '¿Entras o pasas?'), 300); }
+    if ((b.dataset.k === 'sonido' || b.dataset.k === 'sonidoTipo') && PREF.sonido > 0) { sonar('carta'); if (PREF.sonido === 2) setTimeout(() => hablar('Matilde', '¿Entras o pasas?'), 300); }
   });
   $('opciones').querySelectorAll('input[data-k="nombre"]').forEach(i => i.oninput = () => {
     PREF.nombre = i.value.trim(); PREF.perfilHecho = !!PREF.nombre;
@@ -90,7 +91,7 @@ function pintarAjustes() {
   });
 }
 $('bReset').onclick = () => {
-  for (const k of ['sonido', 'vibrar', 'tapete', 'dibujo', 'reverso', 'naipes', 'indices', 'velocidad', 'charla']) PREF[k] = DEF[k];
+  for (const k of ['sonido', 'sonidoTipo', 'vibrar', 'tapete', 'dibujo', 'reverso', 'naipes', 'indices', 'velocidad', 'charla']) PREF[k] = DEF[k];
   JP = Object.assign({}, DEF_J); guardarPref(); guardarJP(); aplicarTema(); pintarAjustes(); aviso('Ajustes de siempre puestos');
 };
 $('bAjustes').onclick = () => ir('ajustes');

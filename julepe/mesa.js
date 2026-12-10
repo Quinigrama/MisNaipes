@@ -125,7 +125,7 @@ async function arrancarMano() {
   enPartida = true; ir('juego');
   ocupado = true; pintar();
   // barajar y repartir: una carta boca abajo vuela a cada sitio
-  sonar('mezcla'); await espera(250);
+  sonar('mezcla'); await espera(600); sonar('cuadrar'); await espera(200);
   const mazo = $('jMuestra');
   for (let k = 1; k <= J.jug.length; k++) { const i = (J.dealer + k) % J.jug.length; volar(mazo, sitio(i), dorsoHTML, VUELO() * 0.7); await espera(90); }
   await espera(VUELO() * 0.7);

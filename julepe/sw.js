@@ -1,9 +1,9 @@
 // Julepe (MisNaipes): guarda sus archivos para jugar sin internet.
 // Las cachés son comunes a todo quinigrama.github.io: este solo crea y borra las suyas (PREFIJO).
 const PREFIJO = 'misnaipes-julepe-';
-const CACHE = PREFIJO + 'v13';
+const CACHE = PREFIJO + 'v14';
 const BASE = ['./', 'index.html', 'reglas.js', 'bots.js', 'base.js', 'ajustes.js', 'estad.js', 'nube.js', 'online.js', 'mesa.js', 'reloj.js', 'manifest.webmanifest', '../icon-192.png', '../icon-512.png',
-  '../comun/estilo.css', '../comun/avatares.js', '../comun/sonido.js', '../sonidos/carta1.mp3', '../sonidos/carta2.mp3', '../sonidos/carta3.mp3', '../sonidos/carta4.mp3', '../sonidos/carta5.mp3', '../sonidos/carta6.mp3', '../sonidos/carta7.mp3', '../sonidos/carta8.mp3', '../sonidos/carta9.mp3', '../sonidos/carta10.mp3', '../sonidos/descarte1.mp3', '../sonidos/descarte2.mp3', '../sonidos/descarte3.mp3', '../sonidos/descarte4.mp3', '../sonidos/mezcla1.mp3', '../sonidos/mezcla2.mp3', '../sonidos/mezcla3.mp3', '../sonidos/mezcla4.mp3', '../sonidos/mezcla5.mp3', '../comun/radio.js'];
+  '../comun/estilo.css', '../comun/avatares.js', '../comun/sonido.js', '../sonidos/carta1.mp3', '../sonidos/carta2.mp3', '../sonidos/carta3.mp3', '../sonidos/carta4.mp3', '../sonidos/carta5.mp3', '../sonidos/carta6.mp3', '../sonidos/carta7.mp3', '../sonidos/carta8.mp3', '../sonidos/carta9.mp3', '../sonidos/carta10.mp3', '../sonidos/descarte1.mp3', '../sonidos/descarte2.mp3', '../sonidos/descarte3.mp3', '../sonidos/descarte4.mp3', '../sonidos/mezcla1.mp3', '../sonidos/mezcla2.mp3', '../sonidos/mezcla3.mp3', '../sonidos/mezcla4.mp3', '../sonidos/mezcla5.mp3', '../sonidos/mano1.mp3', '../sonidos/mano2.mp3', '../sonidos/mano3.mp3', '../sonidos/cuadrar1.mp3', '../comun/radio.js'];
 const NAIPES = [];
 for (const r of [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]) for (const l of 'oceb') { const rr = String(r).padStart(2, '0'); NAIPES.push(`../naipes-grabado/${rr}${l}.webp`, `../naipes-castellana/${rr}${l}.svg`); }
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.concat(NAIPES)))); self.skipWaiting(); });
